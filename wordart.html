@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#008080">
+<meta name="description" content="回到經典 Win95，用彩虹漸層、立體字與復古鋸齒，製作可下載的透明 PNG 文字藝術。">
+<link rel="canonical" href="https://yuuyuutube.github.io/tools/wordart.html">
+<link rel="icon" href="wordart-assets/favicon.ico?v=2d9bee6b5724" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="wordart-assets/favicon-32.png?v=2d9bee6b5724">
+<link rel="icon" type="image/png" sizes="16x16" href="wordart-assets/favicon-16.png?v=2d9bee6b5724">
+<link rel="apple-touch-icon" sizes="180x180" href="wordart-assets/apple-touch-icon.png?v=2d9bee6b5724">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:site_name" content="WordArt 95">
+<meta property="og:title" content="文字藝術師產生器 — WordArt 95">
+<meta property="og:description" content="經典 Win95 文字藝術，彩虹漸層、立體效果與透明 PNG。">
+<meta property="og:url" content="https://yuuyuutube.github.io/tools/wordart.html">
+<meta property="og:image" content="https://yuuyuutube.github.io/tools/wordart-assets/og.png?v=2d9bee6b5724">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="白底彩虹漸層 WordArt 文字藝術">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="文字藝術師產生器 — WordArt 95">
+<meta name="twitter:description" content="經典 Win95 文字藝術，彩虹漸層、立體效果與透明 PNG。">
+<meta name="twitter:image" content="https://yuuyuutube.github.io/tools/wordart-assets/og.png?v=2d9bee6b5724">
+<meta name="twitter:image:alt" content="白底彩虹漸層 WordArt 文字藝術">
+<title>文字藝術師產生器 — WordArt 95</title>
+<style>
+:root{--silver:#c0c0c0;--light:#fff;--dark:#808080;--navy:#000080;--ink:#000}
+*{box-sizing:border-box}body{margin:0;background:#008080;color:#000;font:14px/1.5 "Tahoma","PMingLiU","新細明體",serif;min-height:100vh;padding:62px 24px 74px}button,input,textarea,select{font:inherit;color:inherit;border-radius:0}button{cursor:pointer}button:disabled{cursor:default;color:#808080}button:focus-visible,a:focus-visible{outline:1px dotted #000;outline-offset:-5px}button,input,select,textarea{-webkit-tap-highlight-color:transparent}button{background:var(--silver);border:0;box-shadow:inset -1px -1px #000,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf;padding:5px 12px;min-height:29px}button:active{box-shadow:inset 1px 1px #000,inset -1px -1px #fff,inset 2px 2px #808080;padding-top:6px;padding-bottom:4px}input,textarea,select{border:0;background:#fff;box-shadow:inset 1px 1px #808080,inset -1px -1px #fff,inset 2px 2px #000,inset -2px -2px #dfdfdf;padding:7px 9px}input:focus,textarea:focus,select:focus{outline:1px dotted #000;outline-offset:-4px}input[type=range]{box-shadow:none;background:none;padding:0;accent-color:#000080;width:100%;cursor:pointer}input[type=color]{width:38px;height:29px;padding:4px;cursor:pointer}input[type=checkbox]{accent-color:#000080;box-shadow:none;margin:0 6px 0 0;width:15px;height:15px;vertical-align:middle}select{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='20'%3E%3Cpath fill='%23c0c0c0' d='M0 0h22v20H0z'/%3E%3Cpath d='M6 8h9l-4.5 5z'/%3E%3C/svg%3E") no-repeat right 3px center;padding-right:30px;width:100%;height:34px}svg{shape-rendering:crispEdges;flex-shrink:0}.desktop-label{position:absolute;top:17px;left:24px;color:#d5eded;font:12px/1.5 monospace;letter-spacing:2px}.desktop-label b{color:#fff;letter-spacing:0;font-size:14px}.desktop-note{position:absolute;right:26px;top:19px;color:#b0d9d9;font:12px monospace}.window{background:var(--silver);padding:3px;box-shadow:inset -1px -1px #000,inset 1px 1px #dfdfdf,inset -2px -2px #808080,inset 2px 2px #fff;width:min(1150px,100%);margin:auto}.titlebar{height:29px;background:linear-gradient(90deg,#000080 58%,#1084d0);color:#fff;display:flex;align-items:center;padding:3px 4px;gap:7px;user-select:none}.titlebar h1{font-size:14px;letter-spacing:1px;margin:0;font-weight:bold;flex:1}.titlebar small{font:11px monospace;opacity:.8;margin-right:10px;letter-spacing:1px}.window-controls{display:flex;gap:3px}.window-controls button{width:22px;height:22px;min-height:0;padding:0;font:bold 16px/20px monospace}.menubar{display:flex;gap:3px;padding:2px 5px;border-bottom:1px solid #808080;box-shadow:0 1px #fff;position:relative;z-index:4}.menu{position:relative}.menu>button{box-shadow:none;background:none;padding:2px 9px;min-height:26px}.menu>button:hover,.menu>button[aria-expanded=true]{background:#000080;color:white}.menu-popup{position:absolute;top:29px;left:0;min-width:190px;background:var(--silver);padding:3px;box-shadow:inset -1px -1px #000,inset 1px 1px #fff,2px 2px #0008;z-index:8}.menu-popup button{display:block;width:100%;text-align:left;box-shadow:none;padding:5px 14px}.menu-popup button:hover{background:#000080;color:white}[hidden]{display:none!important}.toolbar{display:flex;align-items:center;gap:5px;padding:8px 9px;border-bottom:1px solid #808080;box-shadow:0 1px #fff}.toolbutton{display:flex;align-items:center;gap:7px;padding:4px 10px;white-space:nowrap}.toolbar-divider{height:27px;border-left:1px solid #808080;border-right:1px solid #fff;margin:0 5px}.toolbar-note{margin-left:auto;color:#555;font-size:12px}.workspace{display:grid;grid-template-columns:388px minmax(0,1fr);gap:12px;padding:13px 13px 10px}.panel-title{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;font-weight:normal;font-size:14px}.panel-title span{font:11px monospace;color:#555}.gallery{background:#fff;padding:8px;box-shadow:inset 1px 1px #808080,inset -1px -1px #fff,inset 2px 2px #000,inset -2px -2px #dfdfdf;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.style-tile{height:51px;min-height:0;background:#fff;padding:3px!important;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;box-shadow:inset -1px -1px #808080,inset 1px 1px #ddd}.style-tile:hover{background:#ffffdf;outline:1px dotted #808080;outline-offset:-4px}.style-tile[aria-pressed=true]{background:#000080;box-shadow:inset -1px -1px #000,inset 1px 1px #808080;outline:1px dotted #fff;outline-offset:-4px}.style-tile[aria-pressed=true] img{filter:drop-shadow(1px 0 #fff) drop-shadow(-1px 0 #fff) drop-shadow(0 1px #fff) drop-shadow(0 -1px #fff)}.style-tile img{max-width:100%;max-height:40px;image-rendering:pixelated;pointer-events:none}.gallery-caption{display:flex;justify-content:space-between;margin:8px 1px 15px;font-size:12px;color:#444}.gallery-caption strong{color:#000;font-weight:normal}.group{border:1px solid #808080;box-shadow:1px 1px #fff,inset 1px 1px #fff;margin:0;padding:10px 11px 12px;min-width:0}.group legend{padding:0 6px;font-size:13px}.text-label{display:flex;justify-content:space-between;margin-bottom:5px;font-size:13px}.text-label span{color:#555;font:11px monospace}textarea{width:100%;height:66px;resize:vertical;font-size:18px;line-height:1.4;display:block}.font-row{display:grid;grid-template-columns:1fr 94px;gap:8px;margin-top:8px}.field label{display:block;margin-bottom:4px;font-size:13px}.field input[type=number]{width:100%;height:34px}.preview-panel{min-width:0;display:flex;flex-direction:column}.preview-top{display:flex;justify-content:space-between;align-items:center;height:27px;margin-bottom:2px}.preview-top h2{font-size:14px;font-weight:normal;margin:0}.format-tag{font:11px monospace;border:1px solid #808080;padding:0 5px;background:#dfdfdf}.preview-frame{border:2px solid;border-color:#808080 #fff #fff #808080;background:#808080;padding:15px 15px 18px;position:relative;flex:1;min-height:305px;display:flex;flex-direction:column}.ruler{height:18px;background:#fff;border:1px solid #000;position:relative;margin:0 0 9px;overflow:hidden;background-image:repeating-linear-gradient(90deg,transparent 0 9px,#808080 9px 10px,transparent 10px 19px,#000 19px 20px);background-size:100% 5px;background-repeat:no-repeat;background-position:left bottom;display:flex;justify-content:space-around;align-items:flex-start;font:9px/11px monospace;color:#555}.artboard{position:relative;min-height:230px;flex:1;background-color:#fff;box-shadow:2px 2px #404040;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:20px 14px}.checker{background-image:conic-gradient(#e6e6e6 25%,#fff 0 50%,#e6e6e6 0 75%,#fff 0);background-size:16px 16px}.artboard img{max-width:100%;max-height:278px;object-fit:contain;image-rendering:pixelated;display:block;user-select:auto}.empty-message{color:#777;font-size:14px;text-align:center}.preview-hint{display:flex;align-items:center;justify-content:space-between;padding-top:10px;font-size:12px;gap:8px}.preview-hint label{display:flex;align-items:center;white-space:nowrap}.preview-hint span{color:#fff;font:11px monospace}.settings{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.range-head{display:flex;justify-content:space-between;font-size:13px;margin:0 0 4px}.range-head output{font:12px monospace;min-width:36px;text-align:right}.range-line+.range-line{margin-top:8px}.color-line{display:flex;align-items:center;gap:7px}.color-line label{white-space:nowrap}.color-line select{min-width:0}.color-line input{flex-shrink:0}.color-line span{font-size:12px;margin-right:auto}.pixel-note{font-size:12px;color:#444;line-height:1.6;margin-top:8px}.action-row{display:flex;align-items:center;gap:8px;border-top:1px solid #808080;box-shadow:inset 0 1px #fff;padding:12px 14px}.save-hint{display:flex;align-items:center;gap:9px;flex:1;font-size:12px;color:#333}.save-hint svg{color:#000080}.save-primary{min-width:138px;outline:1px solid #000;outline-offset:1px}.statusbar{display:flex;gap:3px;padding:0 4px 3px;font-size:12px}.statusbar>span{box-shadow:inset 1px 1px #808080,inset -1px -1px #fff;padding:3px 8px;white-space:nowrap}.statusbar>span:first-child{flex:1;white-space:normal}.statusbar>span:last-child{min-width:105px}.grip{display:inline-block;width:11px;height:11px;background:repeating-linear-gradient(135deg,transparent 0 2px,#808080 2px 3px,#fff 3px 4px);margin-left:10px;vertical-align:middle}.desktop-footer{width:min(1150px,100%);margin:11px auto 0;display:flex;justify-content:space-between;color:#b0d9d9;font:11px/1.5 monospace;letter-spacing:1px}.taskbar{position:fixed;bottom:0;left:0;right:0;height:39px;background:var(--silver);box-shadow:inset 0 1px #fff,inset 0 2px #dfdfdf;display:flex;align-items:center;padding:5px;gap:7px;z-index:12}.start-button{display:flex;align-items:center;gap:6px;font-weight:bold;padding:3px 9px}.task-active{min-width:190px;display:flex;align-items:center;gap:8px;font-weight:bold;box-shadow:inset 1px 1px #000,inset -1px -1px #fff,inset 2px 2px #808080;background:#d5d5d5;padding:3px 10px}.clock{margin-left:auto;box-shadow:inset 1px 1px #808080,inset -1px -1px #fff;padding:3px 12px;font:12px/23px monospace;white-space:nowrap}.start-popup{position:absolute;left:4px;bottom:39px;background:var(--silver);width:235px;padding:5px 5px 5px 35px;box-shadow:inset -1px -1px #000,inset 1px 1px #fff,2px 2px #0008}.start-popup:before{content:'WordArt 95';position:absolute;left:3px;top:3px;bottom:3px;width:28px;background:#808080;writing-mode:vertical-rl;transform:rotate(180deg);color:#c0c0c0;font:bold 19px/28px sans-serif;padding:8px 0}.start-popup button{box-shadow:none;width:100%;text-align:left;padding:10px}.start-popup button:hover{background:#000080;color:#fff}dialog{border:0;padding:3px;background:var(--silver);box-shadow:inset -1px -1px #000,inset 1px 1px #fff,inset -2px -2px #808080,inset 2px 2px #dfdfdf;width:min(420px,calc(100% - 32px));color:#000}dialog::backdrop{background:#0005}dialog .dialog-body{padding:20px 22px}dialog h2{font-size:20px;margin:0 0 10px}dialog p{font-size:14px;margin:10px 0}dialog footer{text-align:right;padding:0 16px 16px}dialog footer button{min-width:80px}.window.minimized>:not(.titlebar){display:none}.window.maximized{width:100%;max-width:none}.window.maximized .artboard{min-height:300px}@media(min-width:1450px){body{padding-top:95px}.desktop-label,.desktop-note{top:32px}.artboard{min-height:275px}}@media(max-width:1000px){body{padding:45px 12px 64px}.workspace{grid-template-columns:340px minmax(0,1fr);padding:10px;gap:10px}.gallery{gap:4px;padding:7px}.style-tile{height:48px}.settings{grid-template-columns:1fr;gap:7px}.preview-frame{padding:10px;min-height:310px}.toolbar-note{display:none}.desktop-note{display:none}.desktop-label{top:12px;left:14px;font-size:10px}.desktop-label b{font-size:12px}.settings .group{padding:7px 10px}.settings .range-line{display:inline-block;width:48%;margin-top:0}.settings .range-line:first-child{margin-right:2%}.titlebar small{display:none}}@media(max-width:700px){body{padding:37px 7px 60px}.workspace{grid-template-columns:1fr;padding:9px}.preview-panel{grid-row:1}.preview-frame{min-height:245px}.artboard{min-height:190px}.artboard img{max-height:220px}.settings{grid-template-columns:1fr 1fr}.settings .range-line{display:block;width:auto}.settings .range-line+.range-line{margin-top:8px}.style-tile{height:55px}.gallery-caption{margin-bottom:8px}.save-hint{display:none}.action-row{justify-content:flex-end}.statusbar>span:last-child{display:none}.toolbar{padding:7px 5px;gap:4px}.toolbutton{padding:4px 7px;font-size:12px}.toolbar-divider{margin:0 2px}.titlebar h1{font-size:13px;letter-spacing:0}.desktop-footer{font-size:9px;letter-spacing:0}.desktop-footer span:last-child{display:none}.task-active{min-width:0;font-size:12px}.taskbar{gap:4px}.clock{padding:3px 7px}.preview-hint{font-size:11px}.font-row{grid-template-columns:1fr 90px}.statusbar{font-size:11px}.menubar{font-size:12px}.menu>button{padding:2px 7px}}
+/* These fonts are built from binary pixel cells in this browser, at their exact display size. */
+body,button,input,select,textarea{font-family:'Win95Pixels14','Tahoma','PMingLiU',sans-serif}
+.titlebar h1,.panel-title,.preview-top h2,.group legend,.text-label,.field label,.range-head,.color-line label,dialog p,.menubar,.toolbutton,.task-active{font-size:14px}
+.desktop-label,.desktop-label b,.desktop-note,.titlebar small,.toolbar-note,.panel-title span,.gallery-caption,.text-label span,.format-tag,.preview-hint,.preview-hint span,.range-head output,.pixel-note,.save-hint,.statusbar,.desktop-footer,.clock,.ruler{font-family:'Win95Pixels12',monospace;font-size:12px;letter-spacing:0}
+textarea{font-family:'Win95Pixels18',sans-serif}dialog h2{font-family:'Win95Pixels18',sans-serif;font-size:18px}.toolbar b{font-family:'Win95Pixels18',serif!important;font-size:18px!important}.window-controls button{font-family:'Win95Pixels14',monospace;font-size:14px}
+.start-popup:before{font-family:'Win95Pixels18',sans-serif;font-size:18px}.pixel-note{min-height:20px}.effect-options{display:flex;align-items:center;gap:8px;margin:10px 0 7px}.effect-options label{display:flex;align-items:center;white-space:nowrap}.effect-options button{padding:4px 8px;font-size:12px;font-family:'Win95Pixels12',monospace;margin-left:auto}.settings .shadow-settings{grid-column:1/-1}.shadow-top{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px;margin-bottom:9px}.shadow-top label{font-size:14px;white-space:nowrap}.shadow-top select{min-width:0}.shadow-top input{flex-shrink:0}.shadow-controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}.shadow-settings .range-line{width:auto;display:block;margin:0}.shadow-caption{margin-top:6px;color:#444}.hollow-control{margin-top:7px}.settings:has(.shadow-settings){align-content:start}.shadow-settings[data-off=true] .shadow-controls{opacity:.55}.group input:disabled{cursor:default}
+@media(max-width:1000px){.settings .shadow-settings{grid-column:auto}.effect-options{flex-wrap:wrap}.effect-options button{margin-left:0}.shadow-controls{gap:8px}.shadow-settings .range-line:first-child{margin-right:0}}
+@media(max-width:700px){.settings .shadow-settings{grid-column:1/-1}.settings .range-head,.settings .group legend{font-size:12px;font-family:'Win95Pixels12',monospace}.effect-options{justify-content:space-between;gap:5px}.effect-options button{margin-left:0}.panel-title{gap:4px}.panel-title b{font-size:12px;font-family:'Win95Pixels12',monospace}.toolbutton{font-size:12px;font-family:'Win95Pixels12',monospace}.statusbar{font-size:12px}.desktop-label{font-size:12px}.titlebar h1{font-size:14px}.shadow-controls{gap:10px}.shadow-top{grid-template-columns:1fr auto auto}}
+/* Keep all three shadow columns aligned, including the compact layout. */
+.settings .shadow-controls > .range-line{display:grid;grid-template-rows:21px 22px;align-content:start;gap:4px;width:auto;min-width:0;margin:0}
+.shadow-controls .range-head{align-items:center;gap:6px;white-space:nowrap;margin:0;line-height:21px}
+.shadow-controls input[type=range]{display:block;align-self:center;height:20px;min-width:0;margin:0}
+.palette-mode-row{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:7px;margin-top:8px}.palette-mode-row select{min-width:0}.classic-color-trigger{width:38px;height:29px;min-height:29px;padding:5px;display:inline-flex;flex-shrink:0;align-items:stretch;justify-content:stretch}.classic-color-trigger .color-chip{width:100%;background:var(--swatch,#000);box-shadow:inset 1px 1px #808080,inset -1px -1px #fff;margin:0}.palette-help{font:12px/1.6 'Win95Pixels12',monospace;color:#444;margin-top:6px}.palette-dialog{width:min(470px,calc(100% - 26px))}.palette-dialog .dialog-body{padding:14px 16px}.palette-dialog .titlebar strong{flex:1}.palette-dialog .titlebar button{width:22px;min-height:22px;height:22px;padding:0;font-weight:bold}.palette-grid{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;padding:7px;background:#c0c0c0;box-shadow:inset 1px 1px #808080,inset -1px -1px #fff}.palette-swatch{aspect-ratio:1;min-width:0;min-height:24px;position:relative;padding:4px}.palette-swatch::before{content:'';position:absolute;inset:4px;background:var(--swatch);box-shadow:inset 1px 1px #808080,inset -1px -1px #fff}.palette-swatch[aria-pressed=true]{outline:1px dotted #000;outline-offset:1px}.palette-current{display:flex;align-items:center;gap:10px;margin:12px 0 6px}.palette-current .color-chip{width:32px;height:32px;background:var(--swatch);border:1px solid #000;box-shadow:inset 1px 1px #fff;flex-shrink:0}.palette-current code{font:14px 'Win95Pixels14',monospace}.palette-dialog footer{padding-top:4px}.palette-dialog .pixel-note{margin-bottom:0}
+@media(max-width:500px){.palette-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.palette-swatch{min-height:30px;aspect-ratio:auto}.palette-mode-row label,.palette-mode-row select{font-family:'Win95Pixels12',monospace;font-size:12px}}
+.fill-actions{display:flex;gap:5px;margin-top:8px}.fill-actions button{flex:1;padding:4px 6px;font:12px/1.5 'Win95Pixels12',monospace}.gradient-dialog{width:min(540px,calc(100% - 20px));max-height:calc(100dvh - 24px);overflow:auto}.gradient-dialog>.titlebar{position:sticky;top:0;z-index:2}.gradient-dialog .titlebar strong{flex:1}.gradient-dialog .titlebar button{width:22px;min-height:22px;height:22px;padding:0}.gradient-dialog .dialog-body{padding:10px 14px 12px}.gradient-tab{display:inline-block;border:1px solid;border-color:#fff #808080 #c0c0c0 #fff;padding:4px 16px;position:relative;top:1px;background:#c0c0c0}.gradient-content{border-top:1px solid #fff;padding-top:10px;display:grid;gap:10px}.gradient-colors-layout{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px}.gradient-modes{display:flex;flex-direction:column;gap:6px}.gradient-dialog input[type=radio]{accent-color:#000080;box-shadow:none;margin:0 6px 0 0;padding:0;width:14px;height:14px;flex-shrink:0}.gradient-modes label,.gradient-directions label{display:flex;align-items:center;white-space:nowrap;min-height:25px}.gradient-custom-colors{display:flex;flex-wrap:wrap;gap:10px 18px}.gradient-color-field{display:flex;align-items:center;gap:8px}.gradient-color-field label{white-space:nowrap}.gradient-preset-row label{display:block;margin-bottom:5px}.gradient-preset-row select{min-width:0}.gradient-lightness{margin-top:8px}.gradient-lightness label{display:flex;justify-content:space-between;font-size:12px;font-family:'Win95Pixels12',monospace}.gradient-transparency{display:grid;grid-template-columns:1fr 1fr;gap:18px}.gradient-transparency .range-head{font-size:12px;font-family:'Win95Pixels12',monospace;white-space:nowrap;gap:6px}.gradient-lower{display:grid;grid-template-columns:minmax(0,1fr) 194px;gap:12px}.gradient-directions{display:grid;grid-template-columns:1fr 1fr;gap:5px 8px}.gradient-directions label{font:12px/1.5 'Win95Pixels12',monospace}.gradient-variants{display:grid;grid-template-columns:1fr 1fr;gap:7px}.gradient-variant{padding:5px!important;height:49px;min-width:0}.gradient-variant img{width:100%;height:100%;display:block;image-rendering:pixelated;pointer-events:none}.gradient-variant[aria-pressed=true]{outline:1px dotted #000;outline-offset:-4px;box-shadow:inset 1px 1px #000,inset -1px -1px #fff,inset 2px 2px #808080}.gradient-examples{display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px;align-items:center}.gradient-example-box{height:85px;display:flex;align-items:center;justify-content:center;border:2px solid;border-color:#808080 #fff #fff #808080;background-color:#fff;overflow:hidden}.gradient-example-box img{max-width:100%;max-height:100%;image-rendering:pixelated;display:block}.gradient-example-box:first-child img{width:100%;height:100%}.gradient-dialog footer{position:sticky;bottom:0;background:#c0c0c0;padding:10px 15px 13px;border-top:1px solid #fff;display:flex;justify-content:flex-end;gap:8px}.gradient-dialog footer button{min-width:83px}.gradient-dialog footer .apply-gradient{outline:1px solid #000;outline-offset:1px}.gradient-note{font:12px/1.5 'Win95Pixels12',monospace;color:#444;margin:0}.gradient-dialog .group{padding:8px 10px 10px}
+@media(max-width:500px){.gradient-dialog .dialog-body{padding:8px 9px}.gradient-colors-layout{grid-template-columns:92px minmax(0,1fr);gap:8px}.gradient-modes label,.gradient-color-field label,.gradient-preset-row label{font:12px/1.5 'Win95Pixels12',monospace}.gradient-custom-colors{gap:8px}.gradient-color-field{gap:5px}.gradient-lower{grid-template-columns:minmax(0,1fr) 128px;gap:8px}.gradient-directions{grid-template-columns:1fr;gap:0}.gradient-variant{height:53px}.gradient-examples{grid-template-columns:104px minmax(0,1fr);gap:8px}.gradient-transparency{gap:12px}.gradient-dialog .group{padding:7px}.gradient-example-box{height:72px}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<symbol id="icon-word" viewBox="0 0 20 20"><path fill="#000" d="M3 1h12l3 3v15H3z"/><path fill="#fff" d="M4 2h10v4h3v12H4z"/><path fill="#000080" d="M0 6h14v11H0z"/><path fill="#fff" d="M2 8h2v5h1v-3h2v3h1V8h2v7H7v-2H5v2H2z"/><path fill="#808080" d="M15 8h2v1h-2zm0 3h2v1h-2zm0 3h2v1h-2z"/></symbol>
+<symbol id="icon-save" viewBox="0 0 20 20"><path d="M2 1h14l3 3v15H1V1z"/><path fill="#000080" d="M2 2h14l2 2v14H2z"/><path fill="#c0c0c0" d="M5 2h9v6H5zM4 11h11v7H4z"/><path fill="#fff" d="M6 12h7v5H6z"/><path d="M11 3h2v4h-2zM7 13h5v1H7zm0 2h5v1H7z"/></symbol>
+<symbol id="icon-new" viewBox="0 0 20 20"><path d="M4 1h10l4 4v14H4z"/><path fill="#fff" d="M5 2h8v4h4v12H5z"/><path fill="#808080" d="M14 2v3h3z"/></symbol>
+<symbol id="icon-mouse" viewBox="0 0 20 23"><path d="M7 0h2v4h4v2h2v2h1v11h-1v2h-2v1H5v-1H3v-2H2V8h1V6h2V4h2z"/><path fill="#fff" d="M6 6h2v5H4V8h2zm4 0h2v2h2v3h-4zM4 13h10v6h-2v1H6v-1H4z"/><path fill="#c0c0c0" d="M10 6h2v2h2v3h-4z"/></symbol>
+<symbol id="icon-start" viewBox="0 0 20 20"><path d="M1 3h8v7H1zm10-1h8v7h-8zM1 12h8v7H1zm10-1h8v7h-8z"/><path fill="#f33" d="M2 4h6v5H2z"/><path fill="#00a800" d="M12 3h6v5h-6z"/><path fill="#00a8ff" d="M2 13h6v5H2z"/><path fill="#ff0" d="M12 12h6v5h-6z"/></symbol>
+</defs></svg>
+<div class="desktop-label"><b>WordArt 95</b> / PERSONAL TYPE STUDIO</div>
+<div class="desktop-note">A LITTLE NOSTALGIA. A LOT OF WORDART.</div>
+<main class="window" id="app">
+ <header class="titlebar" id="titlebar"><svg width="20" height="20" aria-hidden="true"><use href="#icon-word"/></svg><h1>文字藝術師產生器</h1><small>WordArt 95</small><div class="window-controls"><button id="minimize" aria-label="最小化" title="最小化">_</button><button id="maximize" aria-label="切換最大化" title="最大化">□</button><button id="help" aria-label="使用說明" title="使用說明">?</button></div></header>
+ <nav class="menubar" aria-label="應用程式選單">
+  <div class="menu"><button aria-expanded="false">檔案(<u>F</u>)</button><div class="menu-popup" hidden><button data-action="reset">新增作品</button><button data-action="save">另存透明 PNG…</button></div></div>
+  <div class="menu"><button aria-expanded="false">編輯(<u>E</u>)</button><div class="menu-popup" hidden><button data-action="edit">編輯文字</button><button data-action="gradient">填滿效果／漸層…</button><button data-action="random">隨機選取樣式</button></div></div>
+  <div class="menu"><button aria-expanded="false">檢視(<u>V</u>)</button><div class="menu-popup" hidden><button data-action="checker">切換透明格線</button><button data-action="maximize">切換最大化</button></div></div>
+  <div class="menu"><button aria-expanded="false">說明(<u>H</u>)</button><div class="menu-popup" hidden><button data-action="help">關於文字藝術師</button></div></div>
+ </nav>
+ <div class="toolbar"><button class="toolbutton" data-action="reset"><svg width="18" height="18" aria-hidden="true"><use href="#icon-new"/></svg>新增</button><button class="toolbutton" data-action="save"><svg width="18" height="18" aria-hidden="true"><use href="#icon-save"/></svg>另存圖片</button><span class="toolbar-divider"></span><button class="toolbutton" data-action="edit"><b style="font-family:serif;font-style:italic;font-size:19px;color:#000080;line-height:1">A</b>編輯文字</button><button class="toolbutton" data-action="random" title="隨機選取一種樣式">隨機樣式</button><span class="toolbar-note">把平凡的字，變成不平凡的回憶。</span></div>
+ <div class="workspace">
+  <section aria-labelledby="gallery-title"><h2 class="panel-title" id="gallery-title"><b style="font-weight:normal">選取文字藝術師樣式(<u>W</u>)：</b><span>30 STYLES</span></h2><div class="gallery" id="gallery" role="group" aria-label="文字藝術師樣式圖庫"></div><div class="gallery-caption"><strong id="style-name">彩虹拱門</strong><span>按一下套用樣式</span></div>
+   <fieldset class="group"><legend>編輯文字</legend><label class="text-label" for="text">在這裡輸入你的文字：<span id="char-count">7 / 80</span></label><textarea id="text" maxlength="80" spellcheck="false">WordArt</textarea><div class="font-row"><div class="field"><label for="font">字型(<u>F</u>)</label><select id="font"><option value="serif">經典襯線 / Times</option><option value="sans">粗黑體 / Arial Black</option><option value="mono">打字機 / Courier</option><option value="cjk">新細明體 / 明體</option><option value="kai">書法楷體 / 楷書</option></select></div><div class="field"><label for="size">字級</label><input id="size" type="number" min="32" max="240" step="4" value="120"></div></div></fieldset>
+  </section>
+  <section class="preview-panel" aria-labelledby="preview-title"><div class="preview-top"><h2 id="preview-title">作品預覽</h2><span class="format-tag">PNG · TRANSPARENT</span></div><div class="preview-frame"><div class="ruler" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div><div class="artboard checker" id="artboard"><img id="result" alt="文字藝術師成品，可按右鍵另存為透明 PNG" draggable="true"><span class="empty-message" id="empty" hidden>輸入一些文字，讓靈感回到 1995。</span></div><div class="preview-hint"><label><input type="checkbox" id="checker" checked>顯示透明格線</label><span id="dimensions">— × — px</span></div></div>
+   <div class="settings"><fieldset class="group"><legend>藝術效果</legend><div class="range-line"><label class="range-head" for="depth">立體深度 <output id="depth-out">8</output></label><input id="depth" type="range" min="0" max="24" value="8"></div><div class="range-line"><label class="range-head" for="bend">彎曲程度 <output id="bend-out">35%</output></label><input id="bend" type="range" min="0" max="100" value="35"></div></fieldset><fieldset class="group"><legend>像素與色彩</legend><div class="color-line"><label for="pixels">鋸齒</label><select id="pixels" aria-label="像素粗細"><option value="1">1× 細緻</option><option value="2" selected>2× 經典</option><option value="3">3× 粗顆粒</option><option value="4">4× 超復古</option></select><input id="color" type="color" value="#ff3b21" aria-label="自訂文字顏色" title="改用自訂單色"><button id="color-classic" type="button" class="classic-color-trigger" aria-label="文字顏色：開啟經典色盤" aria-haspopup="dialog" hidden><span class="color-chip" aria-hidden="true"></span></button></div><div class="palette-mode-row"><label for="palette-mode">色盤</label><select id="palette-mode"><option value="modern">現代色盤</option><option value="classic">經典色盤</option></select></div><div class="palette-help" id="palette-help" hidden>文字、漸層與陰影共用經典預設色。</div><div class="fill-actions"><button type="button" data-action="gradient">填滿效果／漸層…</button><button type="button" id="restore-fill">還原配色</button></div><div class="pixel-note" id="color-note">保留原生像素邊緣，拒絕平滑！</div></fieldset>
+   <fieldset class="group shadow-settings" id="shadow-settings"><legend>陰影設定</legend><div class="shadow-top"><select id="shadow-mode" aria-label="陰影類型"><option value="none">無陰影</option><option value="offset">一般陰影</option><option value="projected">平面投影</option></select><label for="shadow-color">顏色</label><input type="color" id="shadow-color" value="#808080" aria-label="陰影顏色"><button id="shadow-color-classic" type="button" class="classic-color-trigger" aria-label="陰影顏色：開啟經典色盤" aria-haspopup="dialog" hidden><span class="color-chip" aria-hidden="true"></span></button></div><div class="shadow-controls"><div class="range-line"><label class="range-head" for="shadow-angle">角度 <output id="shadow-angle-out">135°</output></label><input id="shadow-angle" type="range" min="0" max="359" value="135"></div><div class="range-line"><label class="range-head" for="shadow-distance">距離 <output id="shadow-distance-out">40 px</output></label><input id="shadow-distance" type="range" min="0" max="120" value="40"></div><div class="range-line"><label class="range-head" for="shadow-opacity">濃度 <output id="shadow-opacity-out">40%</output></label><input id="shadow-opacity" type="range" min="10" max="100" value="40"></div></div><div class="shadow-caption pixel-note">0° 向右，90° 向下；距離以輸出像素計算。</div></fieldset>
+   </div><div class="effect-options"><label><input id="hollow" type="checkbox">筆畫交叉鏤空</label><button id="reference-preset" type="button">套用參考圖效果</button></div><div class="hollow-control" id="hollow-control" hidden><label class="range-head" for="hollow-size">鏤空大小 <output id="hollow-size-out">100%</output></label><input id="hollow-size" type="range" min="40" max="150" value="100"><div class="pixel-note">依筆畫交叉處自動挖空；粗字或較大字級較明顯。</div></div>
+  </section>
+ </div>
+ <div class="action-row"><div class="save-hint"><svg width="19" height="23" aria-hidden="true"><use href="#icon-mouse"/></svg><span>在作品上按右鍵 →「另存圖片」<br>透明格線不會出現在圖片裡。</span></div><button data-action="reset">重設</button><button class="save-primary toolbutton" data-action="save"><svg width="18" height="18" aria-hidden="true"><use href="#icon-save"/></svg>儲存透明 PNG</button></div>
+ <footer class="statusbar" aria-live="polite"><span id="status">就緒。選一款樣式，開始你的文字藝術。</span><span id="pixel-status">像素模式：2×</span><span>背景：透明<i class="grip" aria-hidden="true"></i></span></footer>
+</main>
+<div class="desktop-footer"><span>100% LOCAL · NO UPLOAD · NO FONT DOWNLOAD</span><span>DESIGNED FOR YOUR INNER 90s KID.</span></div>
+<div class="taskbar"><button class="start-button" id="start" aria-expanded="false"><svg width="20" height="20" aria-hidden="true"><use href="#icon-start"/></svg>開始</button><span class="toolbar-divider"></span><button class="task-active" id="task"><svg width="18" height="18" aria-hidden="true"><use href="#icon-word"/></svg>文字藝術師產生器</button><time class="clock" id="clock"></time><div class="start-popup" id="start-popup" hidden><button data-action="reset">新增文字藝術</button><button data-action="save">儲存透明 PNG</button><button data-action="help">關於 WordArt 95</button></div></div>
+<dialog id="about"><div class="titlebar"><svg width="20" height="20" aria-hidden="true"><use href="#icon-word"/></svg><strong>關於文字藝術師</strong></div><div class="dialog-body"><h2>歡迎回到 1995。</h2><p>挑選樣式、輸入文字，調整字型、彎曲與立體效果，即時製作屬於你的 WordArt。</p><p>作品是真正的透明 PNG。請在預覽圖片上按右鍵另存，或按「儲存透明 PNG」。手機可長按圖片儲存。</p><p>每張圖都以低解析度繪製，再以整數倍放大，保留真正的鋸齒與像素。透明格線僅供預覽。</p><p>「色盤」可在現代自由選色與經典色盤之間切換，適用於文字、漸層與陰影。「填滿效果／漸層」提供單色明暗、雙色、預設配色、網底樣式、變化與起終點透明度，按確定後套用。切換色盤不會改動作品配色，選色後才會套用。「筆畫交叉鏤空」會在交會處挖出透明小孔，可調整大小；「陰影設定」可調整類型、角度、距離、濃度與顏色。完全在瀏覽器運作，無須連線或上傳文字。介面使用本機生成的像素字，作品字型依裝置安裝情況顯示。</p></div><footer><button id="close-about">確定</button></footer></dialog>
+<dialog id="classic-palette" class="palette-dialog" aria-labelledby="palette-title"><div class="titlebar"><svg width="20" height="20" aria-hidden="true"><use href="#icon-start"/></svg><strong id="palette-title">經典色盤</strong><button id="close-palette" aria-label="關閉色盤">×</button></div><div class="dialog-body"><p id="palette-target-label">選取文字顏色：</p><div class="palette-grid" id="palette-grid" role="group" aria-label="經典色盤預設顏色"></div><div class="palette-current"><span class="color-chip" id="palette-current-chip" aria-hidden="true"></span><span>目前顏色：<code id="palette-current-value">#000000</code></span></div><p class="pixel-note" id="palette-current-note">按一下色塊即可套用。</p></div><footer><button id="cancel-palette">取消</button></footer></dialog>
+<dialog id="gradient-editor" class="gradient-dialog" aria-labelledby="gradient-title">
+ <div class="titlebar"><svg width="20" height="20" aria-hidden="true"><use href="#icon-word"/></svg><strong id="gradient-title">填滿效果</strong><button id="close-gradient" aria-label="關閉填滿效果">×</button></div>
+ <div class="dialog-body"><span class="gradient-tab">漸層</span><div class="gradient-content">
+  <fieldset class="group"><legend>色彩</legend><div class="gradient-colors-layout"><div class="gradient-modes"><label><input type="radio" name="gradient-mode" value="one">單色(<u>O</u>)</label><label><input type="radio" name="gradient-mode" value="two">雙色(<u>T</u>)</label><label><input type="radio" name="gradient-mode" value="preset" checked>預設(<u>P</u>)</label></div><div><div class="gradient-custom-colors" id="gradient-custom-colors"><div class="gradient-color-field"><label for="gradient-color1">色彩 1</label><input id="gradient-color1" type="color" value="#ff0000" aria-label="漸層色彩 1"><button id="gradient-color1-classic" type="button" class="classic-color-trigger" aria-label="漸層色彩 1：開啟經典色盤" aria-haspopup="dialog" hidden><span class="color-chip" aria-hidden="true"></span></button></div><div class="gradient-color-field" id="gradient-color2-field"><label for="gradient-color2">色彩 2</label><input id="gradient-color2" type="color" value="#ffff00" aria-label="漸層色彩 2"><button id="gradient-color2-classic" type="button" class="classic-color-trigger" aria-label="漸層色彩 2：開啟經典色盤" aria-haspopup="dialog" hidden><span class="color-chip" aria-hidden="true"></span></button></div></div><div class="gradient-lightness" id="gradient-lightness"><label for="gradient-light">深 <span>明暗</span> 淺</label><input id="gradient-light" type="range" min="0" max="100" value="80" aria-label="單色漸層明暗"></div><div class="gradient-preset-row" id="gradient-preset-row"><label for="gradient-preset">預設色彩(<u>R</u>)</label><select id="gradient-preset"></select></div></div></div></fieldset>
+  <fieldset class="group"><legend>透明度</legend><div class="gradient-transparency"><div><label class="range-head" for="gradient-trans-start">起點 <output id="gradient-trans-start-out">0%</output></label><input id="gradient-trans-start" type="range" min="0" max="100" value="0"></div><div><label class="range-head" for="gradient-trans-end">終點 <output id="gradient-trans-end-out">0%</output></label><input id="gradient-trans-end" type="range" min="0" max="100" value="0"></div></div></fieldset>
+  <div class="gradient-lower"><fieldset class="group"><legend>網底樣式</legend><div class="gradient-directions"><label><input type="radio" name="gradient-direction" value="horizontal" checked>水平</label><label><input type="radio" name="gradient-direction" value="vertical">垂直</label><label><input type="radio" name="gradient-direction" value="diagonal-up">斜上</label><label><input type="radio" name="gradient-direction" value="diagonal-down">斜下</label><label><input type="radio" name="gradient-direction" value="corner">從角落</label><label><input type="radio" name="gradient-direction" value="center">從中心</label></div></fieldset><fieldset class="group"><legend>變化</legend><div id="gradient-variants" class="gradient-variants" role="group" aria-label="漸層變化樣式"></div></fieldset></div>
+  <fieldset class="group"><legend>範例</legend><div class="gradient-examples"><div class="gradient-example-box checker"><img id="gradient-sample" alt="漸層填滿範例"></div><div class="gradient-example-box checker"><img id="gradient-word-sample" alt="漸層文字範例"></div></div></fieldset>
+  <p class="gradient-note">按「確定」套用；按「取消」保留原本配色。</p>
+ </div></div><footer><button id="apply-gradient" class="apply-gradient">確定</button><button id="cancel-gradient">取消</button></footer>
+</dialog>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const styles=[
+ {name:'經典空心',fill:['#ffffff'],outline:'#000000',shape:'flat',depth:0},
+ {name:'黑色斜體',fill:['#000000'],italic:true,shape:'rise',depth:0},
+ {name:'黑色拱門',fill:['#000000'],shape:'arch',depth:0},
+ {name:'粗黑波浪',fill:['#000000'],shape:'wave',font:'sans',depth:0},
+ {name:'經典襯線',fill:['#000000'],shape:'flat',depth:0},
+ {name:'直排黑體',fill:['#000000'],shape:'vertical',font:'sans',depth:0},
+ {name:'銀色輪廓',fill:['#ffffff','#dddddd'],outline:'#777777',italic:true,shape:'flat',depth:1,side:'#999999'},
+ {name:'湛藍襯線',fill:['#83ddff','#126ba3'],outline:'#24435d',shape:'flat',depth:0},
+ {name:'薰衣草',fill:['#e7d6ff','#8052d4'],outline:'#6b5199',shape:'flat',depth:2,side:'#b5a5cf'},
+ {name:'浮雕銀灰',fill:['#ffffff','#aaaaaa','#eeeeee'],outline:'#808080',shape:'rise',depth:4,side:'#666666'},
+ {name:'電光藍',fill:['#00dfff','#0016d2'],outline:'#000080',shape:'flat',font:'sans',depth:4,side:'#000060'},
+ {name:'酒紅直排',fill:['#ff8a78','#850000'],italic:true,shape:'vertical',depth:2,side:'#400000'},
+ {name:'金色年代',fill:['#fff977','#ffbe00','#f98b00'],outline:'#d79b00',shape:'flat',font:'sans',depth:1,side:'#d37a00'},
+ {name:'霓虹紫',fill:['#f58dff','#bd00ce','#7000af'],outline:'#6b007d',shape:'rise',font:'sans',depth:3,side:'#670082'},
+ {name:'森林弧線',fill:['#3fbb85','#003d26'],shape:'arch',depth:0},
+ {name:'繽紛字母',fill:['#ff3333','#ffcc00','#16bc35','#00bde7','#cc30c4'],gradient:'horizontal',shape:'flat',depth:0},
+ {name:'湖水藍',fill:['#b8f8ff','#078b9c'],outline:'#56b6c3',shape:'valley',depth:0},
+ {name:'銀色直排',fill:['#ffffff','#bbbbbb'],outline:'#888888',shape:'vertical',depth:0},
+ {name:'古銅立體',fill:['#ffd799','#805128','#dab97e'],outline:'#3e2c18',shape:'flat',depth:7,side:'#513c24'},
+ {name:'美式條紋',fill:['#092f70','#ffffff','#ba1727','#ffffff','#092f70'],outline:'#526473',italic:true,shape:'rise',depth:2,side:'#4c5566'},
+ {name:'夕陽扇形',fill:['#ffdf5c','#ff6d00','#b00000'],outline:'#841b00',shape:'fan',depth:5,side:'#653000'},
+ {name:'海洋波浪',fill:['#06efff','#0088ff','#0038ab'],outline:'#001880',shape:'wave',font:'sans',depth:5,side:'#000d62'},
+ {name:'檸檬斜體',fill:['#ffff86','#e0dd00'],outline:'#6c8000',italic:true,shape:'rise',depth:3,side:'#677318'},
+ {name:'翡翠直排',fill:['#00fc8e','#008b49'],outline:'#00592b',shape:'vertical',depth:3,side:'#00301b'},
+ {name:'岩石浮雕',fill:['#dddcd1','#68685c','#bab8a5'],outline:'#4d4b42',shape:'flat',depth:5,side:'#57564e'},
+ {name:'綠色遠景',fill:['#00a554','#004b1b'],outline:'#00381a',shape:'perspective',font:'sans',depth:11,side:'#002f1b'},
+ {name:'石灰斜坡',fill:['#ddddb6','#7c8061'],outline:'#555b3e',shape:'fall',depth:8,side:'#50583e'},
+ {name:'火焰立體',fill:['#ffff00','#ff8a00','#f00000'],outline:'#b64600',shape:'rise',font:'sans',depth:11,side:'#9e2700'},
+ {name:'彩虹拱門',fill:['#ff2929','#ffbe00','#ffff23','#00bc69','#008bff','#9838e8'],gradient:'horizontal',outline:'#37235c',shape:'arch',depth:8,side:'#352b64'},
+ {name:'紅色扭轉',fill:['#ffad87','#b30000'],outline:'#560000',shape:'wave',italic:true,depth:5,side:'#570000'}
+];
+const families={serif:'"Times New Roman","Noto Serif TC","PMingLiU",serif',sans:'"Arial Black","Arial","PingFang TC",sans-serif',mono:'"Courier New",monospace',cjk:'"PMingLiU","Songti TC","Noto Serif TC",serif',kai:'"BiauKai","DFKai-SB","Kaiti TC","KaiTi",serif'};
+let selected=28,customColor=null,pending=0,lastImage=null,paletteTarget=null,customGradient=null,gradientDraft=null;
+// Classic Paint's two rows of 14 colors (also documented by JS Paint's default_palette).
+// https://github.com/1j01/jspaint/blob/master/src/color-data.js
+const classicPalette=[
+ ['黑色','#000000'],['深灰','#808080'],['暗紅','#800000'],['橄欖綠','#808000'],['深綠','#008000'],['藍綠','#008080'],['海軍藍','#000080'],['紫色','#800080'],['灰橄欖','#808040'],['深藍綠','#004040'],['天藍','#0080ff'],['深海藍','#004080'],['藍紫','#4000ff'],['棕色','#804000'],
+ ['白色','#ffffff'],['淺灰','#c0c0c0'],['紅色','#ff0000'],['黃色','#ffff00'],['亮綠','#00ff00'],['青色','#00ffff'],['藍色','#0000ff'],['洋紅','#ff00ff'],['淡黃','#ffff80'],['薄荷綠','#00ff80'],['淡青','#80ffff'],['淡藍紫','#8080ff'],['桃紅','#ff0080'],['橘色','#ff8040']
+];
+const gradientPresets=[
+ {id:'early-sunset',name:'日落初期',colors:['#ffcc00','#ff6600','#b30059','#330066']},
+ {id:'late-sunset',name:'日落晚霞',colors:['#000066','#660066','#ff3300','#ffcc00']},
+ {id:'nightfall',name:'夜幕低垂',colors:['#000000','#000080','#660066']},
+ {id:'daybreak',name:'晨曦',colors:['#cc66ff','#ff99cc','#ffff99']},
+ {id:'horizon',name:'地平線',colors:['#3399ff','#ccffff','#ffffff','#cc9966','#3366cc']},
+ {id:'desert',name:'沙漠',colors:['#ffefbc','#ffc477','#a36937']},
+ {id:'ocean',name:'海洋',colors:['#000066','#0066cc','#00ffff']},
+ {id:'calm-water',name:'平靜水面',colors:['#cceeff','#6699cc','#cceeff']},
+ {id:'fire',name:'火焰',colors:['#ffff00','#ff9900','#ff0000','#660000']},
+ {id:'fog',name:'薄霧',colors:['#aaaaaa','#eeeeee','#ffffff','#c0c0c0']},
+ {id:'moss',name:'青苔',colors:['#333300','#669900','#ccdd66']},
+ {id:'peacock',name:'孔雀',colors:['#003366','#00aaaa','#99ff99','#336699']},
+ {id:'wheat',name:'麥浪',colors:['#fff1be','#d7ae57','#fff1b1']},
+ {id:'parchment',name:'羊皮紙',colors:['#fff6d5','#d6bd8b','#b79c65']},
+ {id:'mahogany',name:'紅木',colors:['#330000','#993333','#330000']},
+ {id:'rainbow',name:'彩虹',colors:['#ff0000','#ff9900','#ffff00','#00cc00','#0000ff','#800080']},
+ {id:'rainbow-two',name:'彩虹 II',colors:['#cc00ff','#0033ff','#00ffff','#00ff00','#ffff00','#ff6600']},
+ {id:'gold',name:'黃金',colors:['#996600','#ffffcc','#cc9900','#ffff66','#996600']},
+ {id:'gold-two',name:'黃金 II',colors:['#ffffcc','#ffcc00','#996600']},
+ {id:'brass',name:'黃銅',colors:['#663300','#ffffcc','#996633']},
+ {id:'chrome',name:'鉻金屬',colors:['#aaaaaa','#ffffff','#444444','#ffffff','#888888']},
+ {id:'chrome-two',name:'鉻金屬 II',colors:['#ffffff','#333333','#ffffff']},
+ {id:'silver',name:'白銀',colors:['#777777','#ffffff','#bbbbbb']},
+ {id:'sapphire',name:'藍寶石',colors:['#000066','#0099ff','#ccffff','#000066']}
+];
+const cloneGradient=value=>JSON.parse(JSON.stringify(value));
+const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+function mixColor(a,b,t){return '#'+rgb(a).map((v,i)=>Math.round(v+(rgb(b)[i]-v)*t).toString(16).padStart(2,'0')).join('')}
+function gradientColors(config){
+ if(config.mode==='preset')return config.preset==='style'?config.styleColors:(gradientPresets.find(p=>p.id===config.preset)||gradientPresets[0]).colors;
+ if(config.mode==='one'){const light=config.lightness/100;return [config.color1,light<.5?mixColor('#000000',config.color1,light*2):mixColor(config.color1,'#ffffff',(light-.5)*2)]}
+ return [config.color1,config.color2];
+}
+function gradientPosition(x,y,config){
+ let t;
+ switch(config.direction){
+  case'vertical':t=x;break;
+  case'diagonal-up':t=(x+1-y)/2;break;
+  case'diagonal-down':t=(x+y)/2;break;
+  case'corner':{const corner=[[0,0],[1,0],[0,1],[1,1]][config.variant];return Math.min(1,Math.hypot(x-corner[0],y-corner[1])/Math.SQRT2)}
+  case'center':t=Math.max(Math.abs(x*2-1),Math.abs(y*2-1));return config.variant===1?1-t:t;
+  default:t=y;
+ }
+ if(config.variant===1)t=1-t;else if(config.variant===2)t=Math.abs(t*2-1);else if(config.variant===3)t=1-Math.abs(t*2-1);
+ return Math.min(1,Math.max(0,t));
+}
+function gradientRaster(width,height,config){
+ const c=canvas(width,height),ctx=c.getContext('2d'),image=ctx.createImageData(c.width,c.height),colors=gradientColors(config).map(rgb);
+ for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){
+  const t=gradientPosition(x/Math.max(1,c.width-1),y/Math.max(1,c.height-1),config),at=t*(colors.length-1),lo=Math.floor(at),hi=Math.min(lo+1,colors.length-1),f=at-lo,i=(y*c.width+x)*4;
+  for(let channel=0;channel<3;channel++)image.data[i+channel]=Math.round(colors[lo][channel]+(colors[hi][channel]-colors[lo][channel])*f);
+  image.data[i+3]=Math.round(255*(1-(config.transStart+(config.transEnd-config.transStart)*t)/100));
+ }
+ ctx.putImageData(image,0,0);return c;
+}
+function openGradientEditor(){
+ const style=styles[selected],color=customColor||style.fill[0];
+ gradientDraft=customGradient?cloneGradient(customGradient):{mode:'preset',preset:'style',styleColors:customColor?[customColor]:style.fill.slice(),color1:color,color2:style.fill.at(-1)===color?'#ffffff':style.fill.at(-1),lightness:80,direction:style.gradient==='horizontal'?'vertical':'horizontal',variant:0,transStart:0,transEnd:0};
+ for(const radio of document.querySelectorAll('[name="gradient-mode"]'))radio.checked=radio.value===gradientDraft.mode;
+ for(const radio of document.querySelectorAll('[name="gradient-direction"]'))radio.checked=radio.value===gradientDraft.direction;
+ for(const [id,key]of [['gradient-color1','color1'],['gradient-color2','color2'],['gradient-light','lightness'],['gradient-preset','preset'],['gradient-trans-start','transStart'],['gradient-trans-end','transEnd']])$(id).value=gradientDraft[key];
+ refreshGradientEditor();$('gradient-editor').showModal();$('apply-gradient').focus();
+}
+function readGradientForm(event){
+ if(!gradientDraft)return;
+ gradientDraft.mode=document.querySelector('[name="gradient-mode"]:checked').value;gradientDraft.direction=document.querySelector('[name="gradient-direction"]:checked').value;
+ for(const [id,key]of [['gradient-color1','color1'],['gradient-color2','color2'],['gradient-preset','preset']])gradientDraft[key]=$(id).value;
+ for(const [id,key]of [['gradient-light','lightness'],['gradient-trans-start','transStart'],['gradient-trans-end','transEnd']])gradientDraft[key]=Number($(id).value);
+ gradientDraft.variant=Math.min(gradientDraft.variant,gradientDraft.direction==='center'?1:3);
+ if(event?.target.id==='gradient-preset'){const colors=gradientColors(gradientDraft);gradientDraft.color1=colors[0];gradientDraft.color2=colors.at(-1);$('gradient-color1').value=gradientDraft.color1;$('gradient-color2').value=gradientDraft.color2}
+ refreshGradientEditor();
+}
+function refreshGradientEditor(){
+ if(!gradientDraft)return;const preset=gradientDraft.mode==='preset',single=gradientDraft.mode==='one';
+ $('gradient-custom-colors').hidden=preset;$('gradient-color2-field').hidden=single;$('gradient-lightness').hidden=!single;$('gradient-preset-row').hidden=!preset;$('gradient-color1').disabled=preset;$('gradient-color2').disabled=preset||single;
+ $('gradient-trans-start-out').value=gradientDraft.transStart+'%';$('gradient-trans-end-out').value=gradientDraft.transEnd+'%';syncColorControls();
+ Array.from($('gradient-variants').children).forEach((b,i)=>{b.hidden=gradientDraft.direction==='center'&&i>1;b.setAttribute('aria-pressed',String(i===gradientDraft.variant));if(!b.hidden)b.firstElementChild.src=gradientRaster(80,38,{...gradientDraft,variant:i}).toDataURL()});
+ $('gradient-sample').src=gradientRaster(160,90,gradientDraft).toDataURL();
+ $('gradient-word-sample').src=render($('text').value.trim().split('\n')[0].slice(0,18)||'WordArt',styles[selected],{size:46,pixel:1,font:$('font').value,depth:Math.min(3,Number($('depth').value)),bend:Number($('bend').value),gradient:gradientDraft}).toDataURL();
+}
+function initGradientEditor(){
+ const options=[{id:'style',name:'目前樣式配色'},...gradientPresets];for(const preset of options){const option=document.createElement('option');option.value=preset.id;option.textContent=preset.name;$('gradient-preset').append(option)}
+ for(let i=0;i<4;i++){const b=document.createElement('button');b.type='button';b.className='gradient-variant';b.setAttribute('aria-label','漸層變化 '+(i+1));b.setAttribute('aria-pressed','false');const img=new Image();img.alt='';b.append(img);b.addEventListener('click',()=>{gradientDraft.variant=i;refreshGradientEditor()});$('gradient-variants').append(b)}
+ for(const el of document.querySelectorAll('#gradient-editor input,#gradient-preset'))el.addEventListener('input',readGradientForm);
+ for(const id of ['close-gradient','cancel-gradient'])$(id).addEventListener('click',()=>$('gradient-editor').close());
+ $('gradient-editor').addEventListener('close',()=>{gradientDraft=null});
+ $('apply-gradient').addEventListener('click',()=>{if(!gradientDraft)return;customGradient=cloneGradient(gradientDraft);customColor=null;$('color').value=gradientColors(customGradient)[0];$('color-note').textContent='已套用自訂漸層，可再次開啟填滿效果編輯。';update();$('gradient-editor').close()});
+ $('restore-fill').addEventListener('click',()=>{customGradient=null;customColor=null;$('color').value=styles[selected].fill[0];$('color-note').textContent='已還原樣式配色。';update()});
+}
+function syncColorControls(){
+ const classic=$('palette-mode').value==='classic';
+ for(const id of ['color','shadow-color','gradient-color1','gradient-color2']){const input=$(id),trigger=$(id+'-classic');input.hidden=classic;trigger.hidden=!classic;trigger.disabled=input.disabled;trigger.style.setProperty('--swatch',input.value);trigger.title=({'color':'文字','shadow-color':'陰影','gradient-color1':'漸層色彩 1','gradient-color2':'漸層色彩 2'}[id])+' '+input.value}
+ $('palette-help').hidden=!classic;
+}
+function openClassicPalette(target){
+ if($(target).disabled)return;paletteTarget=target;
+ const current=$(target).value.toLowerCase();$('palette-target-label').textContent=({'color':'選取文字顏色（套用單色填滿）：','shadow-color':'選取陰影顏色：','gradient-color1':'選取漸層色彩 1：','gradient-color2':'選取漸層色彩 2：'}[target]);$('palette-current-chip').style.setProperty('--swatch',current);$('palette-current-value').textContent=current.toUpperCase();$('palette-current-note').textContent=classicPalette.some(([,hex])=>hex===current)?'按一下色塊即可套用。':'目前顏色不在經典色盤中；選取色塊後才會替換。';
+ const buttons=Array.from($('palette-grid').children);buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.color===current)));$('classic-palette').showModal();(buttons.find(b=>b.dataset.color===current)||buttons[0]).focus();
+}
+function applyClassicColor(hex){
+ if(!paletteTarget||!classicPalette.some(([,color])=>color===hex)||$(paletteTarget).disabled)return;
+ const target=paletteTarget;$(target).value=hex;$(target).dispatchEvent(new Event('input',{bubbles:true}));$('classic-palette').close();paletteTarget=null;syncColorControls();
+}
+function initClassicPalette(){
+ classicPalette.forEach(([name,hex],index)=>{const b=document.createElement('button');b.type='button';b.className='palette-swatch';b.dataset.color=hex;b.style.setProperty('--swatch',hex);b.title=`${name} ${hex.toUpperCase()}`;b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>applyClassicColor(hex));b.addEventListener('keydown',e=>{const columns=getComputedStyle($('palette-grid')).gridTemplateColumns.split(' ').length;let next=index;switch(e.key){case'ArrowRight':next=(index+1)%28;break;case'ArrowLeft':next=(index+27)%28;break;case'ArrowDown':next=(index+columns)%28;break;case'ArrowUp':next=(index+28-columns)%28;break;case'Home':next=0;break;case'End':next=27;break;default:return}e.preventDefault();$('palette-grid').children[next].focus()});$('palette-grid').append(b)});
+ $('palette-mode').addEventListener('change',syncColorControls);
+ for(const target of ['color','shadow-color','gradient-color1','gradient-color2'])$(target+'-classic').addEventListener('click',()=>openClassicPalette(target));
+ $('close-palette').addEventListener('click',()=>$('classic-palette').close());$('cancel-palette').addEventListener('click',()=>$('classic-palette').close());$('classic-palette').addEventListener('close',()=>{paletteTarget=null});
+}
+const canvas=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c};
+// Convert coverage to a binary mask: no partially transparent antialiasing pixels.
+function harden(c){const ctx=c.getContext('2d'),data=ctx.getImageData(0,0,c.width,c.height);for(let i=3;i<data.data.length;i+=4)data.data[i]=data.data[i]>=112?255:0;ctx.putImageData(data,0,0);return c}
+function crop(c){const ctx=c.getContext('2d'),data=ctx.getImageData(0,0,c.width,c.height).data;let l=c.width,r=-1,t=c.height,b=-1;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(data[(y*c.width+x)*4+3]){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}if(r<l)return canvas(1,1);const out=canvas(r-l+1,b-t+1);out.getContext('2d').drawImage(c,l,t,r-l+1,b-t+1,0,0,r-l+1,b-t+1);return out}
+function tint(mask,colors,horizontal=false,gradient=null){const c=canvas(mask.width,mask.height),ctx=c.getContext('2d');ctx.drawImage(mask,0,0);ctx.globalCompositeOperation='source-in';if(gradient){ctx.drawImage(gradientRaster(c.width,c.height,gradient),0,0);return c}const g=ctx.createLinearGradient(0,0,horizontal?c.width:0,horizontal?0:c.height);colors.forEach((color,i)=>g.addColorStop(colors.length===1?0:i/(colors.length-1),color));ctx.fillStyle=g;ctx.fillRect(0,0,c.width,c.height);return c}
+// Rasterize installed fonts into a small, in-memory TrueType font made of pixel rectangles.
+// This also works in native inputs/selects, without overlays or lost selectable text.
+async function installPixelFonts(){
+ const charset=new Set(Array.from(document.documentElement.textContent).filter(ch=>ch.codePointAt(0)>=32&&ch.codePointAt(0)<65535));
+ for(let n=32;n<127;n++)charset.add(String.fromCharCode(n));
+ const chars=Array.from(charset).sort((a,b)=>a.codePointAt(0)-b.codePointAt(0));
+ class Bin{constructor(){this.a=[]}u8(n){this.a.push(n&255);return this}u16(n){return this.u8(n>>8).u8(n)}u32(n){return this.u16(n>>>16).u16(n)}bytes(a){for(const n of a)this.u8(n);return this}pad(){while(this.a.length%4)this.u8(0);return this}}
+ const checksum=a=>{let s=0;for(let i=0;i<a.length;i+=4)s=(s+(((a[i]||0)*0x1000000)+((a[i+1]||0)<<16)+((a[i+2]||0)<<8)+(a[i+3]||0)))>>>0;return s};
+ function makeFont(size,bold){
+  const unit=64,em=size*unit,baseline=size,height=size+5,loca=new Bin(),glyf=new Bin(),hmtx=new Bin();
+  let maxPoints=0,maxContours=0,maxAdvance=0;
+  const painter=canvas(size*2,height),p=painter.getContext('2d');p.font=`${bold?'bold ':''}${size}px "Tahoma","PMingLiU","Songti TC",sans-serif`;p.textBaseline='alphabetic';
+  loca.u32(0);hmtx.u16(size*unit).u16(0);loca.u32(0);
+  for(const ch of chars){
+   p.clearRect(0,0,painter.width,height);p.fillText(ch,1,baseline);
+   const pixels=p.getImageData(0,0,painter.width,height).data,points=[],ends=[];
+   for(let y=0;y<height;y++)for(let x=0;x<painter.width;x++)if(pixels[(y*painter.width+x)*4+3]>=96){
+    const start=x;while(x+1<painter.width&&pixels[(y*painter.width+x+1)*4+3]>=96)x++;
+    const left=(start-1)*unit,right=x*unit,top=(baseline-y)*unit,bottom=top-unit;
+    points.push([left,bottom],[left,top],[right,top],[right,bottom]);ends.push(points.length-1);
+   }
+   const advance=Math.max(2,Math.round(p.measureText(ch).width))*unit;hmtx.u16(advance).u16(0);maxAdvance=Math.max(maxAdvance,advance);
+   if(points.length){glyf.u16(ends.length).u16(-unit).u16(-5*unit).u16(size*2*unit).u16(baseline*unit);ends.forEach(n=>glyf.u16(n));glyf.u16(0);points.forEach(()=>glyf.u8(1));let last=0;for(const [x]of points){glyf.u16(x-last);last=x}last=0;for(const [,y]of points){glyf.u16(y-last);last=y}glyf.pad()}
+   maxPoints=Math.max(maxPoints,points.length);maxContours=Math.max(maxContours,ends.length);loca.u32(glyf.a.length);
+  }
+  const count=chars.length+1,tables={};
+  tables.glyf=glyf.a;tables.loca=loca.a;tables.hmtx=hmtx.a;
+  const head=new Bin();head.u32(0x10000).u32(0x10000).u32(0).u32(0x5f0f3cf5).u16(3).u16(em);for(let i=0;i<4;i++)head.u32(0);head.u16(-unit).u16(-5*unit).u16(size*2*unit).u16(baseline*unit).u16(bold?1:0).u16(size).u16(2).u16(1).u16(0);tables.head=head.a;
+  const hhea=new Bin();hhea.u32(0x10000).u16(baseline*unit).u16(-5*unit).u16(0).u16(maxAdvance).u16(-unit).u16(0).u16(maxAdvance).u16(1).u16(0).u16(0);for(let i=0;i<4;i++)hhea.u16(0);hhea.u16(0).u16(count);tables.hhea=hhea.a;
+  const maxp=new Bin();maxp.u32(0x10000).u16(count).u16(maxPoints).u16(maxContours).u16(0).u16(0).u16(1);for(let i=0;i<8;i++)maxp.u16(0);tables.maxp=maxp.a;
+  const os=new Bin();os.u16(0).u16(em/2).u16(bold?700:400).u16(5).u16(0);for(let i=0;i<11;i++)os.u16(0);for(let i=0;i<10;i++)os.u8(0);for(let i=0;i<4;i++)os.u32(0);os.bytes([87,57,53,80]).u16(bold?32:64).u16(32).u16(chars.at(-1).codePointAt(0)).u16(baseline*unit).u16(-5*unit).u16(0).u16(baseline*unit).u16(5*unit);tables['OS/2']=os.a;
+  const post=new Bin();post.u32(0x30000).u32(0).u16(-unit).u16(unit);for(let i=0;i<5;i++)post.u32(0);tables.post=post.a;
+  const segments=chars.length+1,power=2**Math.floor(Math.log2(segments)),fmt=new Bin();fmt.u16(4).u16(16+segments*8).u16(0).u16(segments*2).u16(power*2).u16(Math.log2(power)).u16(segments*2-power*2);chars.forEach(c=>fmt.u16(c.codePointAt(0)));fmt.u16(65535).u16(0);chars.forEach(c=>fmt.u16(c.codePointAt(0)));fmt.u16(65535);chars.forEach((c,i)=>fmt.u16(i+1-c.codePointAt(0)));fmt.u16(1);for(let i=0;i<segments;i++)fmt.u16(0);tables.cmap=new Bin().u16(0).u16(1).u16(3).u16(1).u32(12).bytes(fmt.a).a;
+  const family=`Win95Pixels${size}`,names=[[1,family],[2,bold?'Bold':'Regular'],[4,family+(bold?' Bold':' Regular')],[6,family+(bold?'-Bold':'-Regular')]],name=new Bin(),strings=new Bin();name.u16(0).u16(names.length).u16(6+names.length*12);for(const[id,str]of names){name.u16(3).u16(1).u16(0x409).u16(id).u16(str.length*2).u16(strings.a.length);for(const ch of str)strings.u16(ch.charCodeAt(0))}tables.name=name.bytes(strings.a).a;
+  const tags=Object.keys(tables).sort(),tablePower=2**Math.floor(Math.log2(tags.length)),font=new Bin();font.u32(0x10000).u16(tags.length).u16(tablePower*16).u16(Math.log2(tablePower)).u16(tags.length*16-tablePower*16);let offset=12+tags.length*16,headOffset=0;
+  for(const tag of tags){font.bytes(Array.from(tag,c=>c.charCodeAt(0))).u32(checksum(tables[tag])).u32(offset).u32(tables[tag].length);if(tag==='head')headOffset=offset;offset+=Math.ceil(tables[tag].length/4)*4}
+  for(const tag of tags)font.bytes(tables[tag]).pad();
+  const data=new Uint8Array(font.a);new DataView(data.buffer).setUint32(headOffset+8,(0xb1b0afba-checksum(data))>>>0);return data.buffer;
+ }
+ await Promise.all([[12,false],[14,false],[14,true],[18,false]].map(async([size,bold])=>{const face=new FontFace(`Win95Pixels${size}`,makeFont(size,bold),{weight:bold?'700':'400'});await face.load();document.fonts.add(face)}));
+}
+// Thin a binary glyph to its stroke skeleton, then find places with at least three branches.
+// The holes are carved through the final composition, so they stay transparent over any background.
+function intersectionHoles(shape,strength){
+ const width=shape.width+4,height=shape.height+4,n=width*height,ink=new Uint8Array(n),skeleton=new Uint8Array(n),distance=new Uint16Array(n),source=shape.getContext('2d').getImageData(0,0,shape.width,shape.height).data;
+ for(let y=0;y<shape.height;y++)for(let x=0;x<shape.width;x++)if(source[(y*shape.width+x)*4+3])ink[(y+2)*width+x+2]=1;
+ skeleton.set(ink);for(let i=0;i<n;i++)distance[i]=ink[i]?4096:0;
+ for(let y=1;y<height-1;y++)for(let x=1;x<width-1;x++){const i=y*width+x;if(ink[i])distance[i]=1+Math.min(distance[i-1],distance[i-width],distance[i-width-1],distance[i-width+1])}
+ for(let y=height-2;y>0;y--)for(let x=width-2;x>0;x--){const i=y*width+x;if(ink[i])distance[i]=Math.min(distance[i],1+Math.min(distance[i+1],distance[i+width],distance[i+width-1],distance[i+width+1]))}
+ const around=i=>[skeleton[i-width],skeleton[i-width+1],skeleton[i+1],skeleton[i+width+1],skeleton[i+width],skeleton[i+width-1],skeleton[i-1],skeleton[i-width-1]];
+ let changed=true;
+ for(let iteration=0;changed&&iteration<100;iteration++){
+  changed=false;
+  for(let pass=0;pass<2;pass++){const remove=[];for(let y=1;y<height-1;y++)for(let x=1;x<width-1;x++){const i=y*width+x;if(!skeleton[i])continue;const a=around(i),sum=a.reduce((s,v)=>s+v,0);if(sum<2||sum>6)continue;let transitions=0;for(let k=0;k<8;k++)if(!a[k]&&a[(k+1)%8])transitions++;if(transitions!==1)continue;if(pass===0?(a[0]*a[2]*a[4]||a[2]*a[4]*a[6]):(a[0]*a[2]*a[6]||a[0]*a[4]*a[6]))continue;remove.push(i)}for(const i of remove)skeleton[i]=0;if(remove.length)changed=true}
+ }
+ const junctions=new Uint8Array(n);
+ for(let y=1;y<height-1;y++)for(let x=1;x<width-1;x++){const i=y*width+x;if(!skeleton[i]||distance[i]<2)continue;const a=around(i);let branches=0;for(let k=0;k<8;k++)if(!a[k]&&a[(k+1)%8])branches++;if(branches>=3)junctions[i]=1}
+ const holes=canvas(shape.width,shape.height),h=holes.getContext('2d'),seen=new Uint8Array(n);h.fillStyle='#000';
+ for(let i=0;i<n;i++){if(!junctions[i]||seen[i])continue;const queue=[i];seen[i]=1;let center=i;for(let j=0;j<queue.length;j++){const at=queue[j];if(distance[at]>distance[center])center=at;for(const delta of[-width-1,-width,-width+1,-1,1,width-1,width,width+1]){const next=at+delta;if(next>=0&&next<n&&junctions[next]&&!seen[next]){seen[next]=1;queue.push(next)}}}
+  const cx=center%width-2,cy=Math.floor(center/width)-2,r=Math.max(1,Math.round(distance[center]*.72*strength/100));
+  for(let dy=-r;dy<=r;dy++){const half=r-Math.abs(dy);h.fillRect(cx-half,cy+dy,half*2+1,1)}
+ }
+ return holes;
+}
+function render(text,style,opts={}){
+ const pixel=opts.pixel||2,size=Math.max(8,(opts.size||120)/pixel),depth=Math.round((opts.depth??style.depth)/pixel),bend=(opts.bend??35)/100;
+ const family=families[opts.font||style.font||'serif'];
+ const lines=text.split('\n'),vertical=style.shape==='vertical';
+ const lineHeight=size*1.15,pad=Math.ceil(size*.8),measure=canvas(1,1).getContext('2d');measure.font=`${style.italic?'italic ':''}900 ${size}px ${family}`;
+ const glyphs=Array.from(text.replace(/\n/g,'')),naturalWidth=vertical?size*1.4:Math.max(...lines.map(t=>measure.measureText(t).width),1);
+ const scaleX=Math.min(1,1100/naturalWidth),textWidth=Math.ceil(naturalWidth*scaleX),textHeight=vertical?Math.min(glyphs.length,80)*size*.92:lines.length*lineHeight;
+ const mask=canvas(textWidth+pad*2,Math.min(1250,textHeight)+pad*2),m=mask.getContext('2d');m.font=measure.font;m.fillStyle='#000';m.textBaseline='alphabetic';
+ if(vertical){const vscale=Math.min(1,1250/Math.max(1,textHeight));m.scale(1,vscale);glyphs.forEach((g,i)=>{m.fillText(g,pad+(textWidth-m.measureText(g).width)/2,pad+size+i*size*.92)})}
+ else{m.translate(pad,pad);m.scale(scaleX,Math.min(1,1250/Math.max(1,textHeight)));lines.forEach((line,i)=>{const x=(naturalWidth-m.measureText(line).width)/2;m.fillText(line,x,size+i*lineHeight)})}
+ const tight=crop(harden(mask)),amp=Math.round(size*.82*bend),warped=canvas(tight.width,tight.height+amp*3+6),w=warped.getContext('2d');w.imageSmoothingEnabled=false;
+ for(let x=0;x<tight.width;x++){const p=x/Math.max(1,tight.width-1);let dy=0,sy=1;switch(style.shape){case'arch':dy=-Math.sin(p*Math.PI)*amp;break;case'valley':dy=Math.sin(p*Math.PI)*amp;break;case'wave':dy=Math.sin(p*Math.PI*2)*amp*.65;break;case'rise':dy=(1-p)*amp*1.8;break;case'fall':dy=p*amp*1.8;break;case'fan':sy=.55+Math.sin(p*Math.PI)*.45;dy=(1-sy)*tight.height;break;case'perspective':sy=.5+p*.5;dy=(1-sy)*tight.height*.6;break;}w.drawImage(tight,x,0,1,tight.height,x,Math.round(amp+dy),1,Math.max(1,Math.round(tight.height*sy)))}
+ const shape=crop(harden(warped)),holes=opts.hollow?intersectionHoles(shape,opts.hollowSize||100):null,face=canvas(shape.width,shape.height),f=face.getContext('2d');f.drawImage(shape,0,0);
+ if(holes){f.globalCompositeOperation='destination-out';f.drawImage(holes,0,0)}
+ const border=style.outline?1:0,hasShadow=opts.shadowMode&&opts.shadowMode!=='none',angle=(opts.shadowAngle??135)*Math.PI/180,reach=(opts.shadowDistance??40)/pixel,dx=Math.cos(angle)*reach,dy=Math.sin(angle)*reach;
+ const transform=opts.shadowMode==='projected'?[1,0,-dx/shape.height,.22-dy/shape.height,dx,shape.height*.78+dy]:[1,0,0,1,Math.round(dx),Math.round(dy)];
+ const corners=hasShadow?[[0,0],[shape.width,0],[0,shape.height],[shape.width,shape.height]].map(([x,y])=>[transform[0]*x+transform[2]*y+transform[4],transform[1]*x+transform[3]*y+transform[5]]):[[0,0]];
+ const left=Math.floor(Math.min(-border,...corners.map(p=>p[0])))-3,top=Math.floor(Math.min(-border,...corners.map(p=>p[1])))-3,right=Math.ceil(Math.max(shape.width+depth+border,...corners.map(p=>p[0])))+3,bottom=Math.ceil(Math.max(shape.height+depth+border,...corners.map(p=>p[1])))+3;
+ const work=canvas(right-left,bottom-top),ctx=work.getContext('2d'),ox=-left,oy=-top;
+ if(hasShadow){const shadow=canvas(work.width,work.height),s=shadow.getContext('2d');s.imageSmoothingEnabled=false;s.setTransform(...transform.slice(0,4),transform[4]+ox,transform[5]+oy);s.drawImage(tint(face,[opts.shadowColor||'#808080']),0,0);harden(shadow);ctx.globalAlpha=(opts.shadowOpacity??40)/100;ctx.drawImage(shadow,0,0);ctx.globalAlpha=1}
+ if(depth>0){const side=tint(face,[style.side||'#444444']);for(let d=depth;d>=1;d--)ctx.drawImage(side,ox+d,oy+d)}
+ if(border){const outline=tint(face,[style.outline]);for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++)ctx.drawImage(outline,ox+x,oy+y)}
+ ctx.drawImage(tint(face,opts.color?[opts.color]:style.fill,style.gradient==='horizontal',opts.gradient),ox,oy);
+ if(holes){ctx.globalCompositeOperation='destination-out';ctx.drawImage(holes,ox,oy);ctx.globalCompositeOperation='source-over'}
+ // Preserve deliberate shadow opacity. Only masks, never the composed translucent shadow, are hardened.
+ const trimmed=crop(work),padding=opts.thumbnail?2:8,output=canvas((trimmed.width+padding*2)*pixel,(trimmed.height+padding*2)*pixel),o=output.getContext('2d');o.imageSmoothingEnabled=false;o.drawImage(trimmed,padding*pixel,padding*pixel,trimmed.width*pixel,trimmed.height*pixel);return output;
+}
+function update(){cancelAnimationFrame(pending);pending=requestAnimationFrame(renderCurrent)}
+function renderCurrent(){
+ pending=0;
+  const text=$('text').value;const size=Math.min(240,Math.max(32,Number($('size').value)||120));const pixel=Number($('pixels').value);
+  $('char-count').textContent=`${Array.from(text).length} / 80`;$('depth-out').value=$('depth').value;$('bend-out').value=$('bend').value+'%';$('pixel-status').textContent=`像素模式：${pixel}×`;
+  $('hollow-control').hidden=!$('hollow').checked;$('hollow-size-out').value=$('hollow-size').value+'%';$('shadow-angle-out').value=$('shadow-angle').value+'°';$('shadow-distance-out').value=$('shadow-distance').value+' px';$('shadow-opacity-out').value=$('shadow-opacity').value+'%';
+  const shadowOff=$('shadow-mode').value==='none';$('shadow-settings').dataset.off=String(shadowOff);for(const id of['shadow-angle','shadow-distance','shadow-opacity','shadow-color'])$(id).disabled=shadowOff;syncColorControls();
+  const empty=!text.trim();$('empty').hidden=!empty;$('result').hidden=empty;document.querySelectorAll('[data-action="save"]').forEach(b=>b.disabled=empty);
+  if(empty){lastImage=null;$('result').removeAttribute('src');$('dimensions').textContent='— × — px';$('status').textContent='請先輸入文字。';return}
+  lastImage=render(text,styles[selected],{size,pixel,depth:Number($('depth').value),bend:Number($('bend').value),font:$('font').value,color:customColor,gradient:customGradient,hollow:$('hollow').checked,hollowSize:Number($('hollow-size').value),shadowMode:$('shadow-mode').value,shadowAngle:Number($('shadow-angle').value),shadowDistance:Number($('shadow-distance').value),shadowOpacity:Number($('shadow-opacity').value),shadowColor:$('shadow-color').value});
+  $('result').src=lastImage.toDataURL('image/png');$('result').alt=`${text} — ${styles[selected].name}，透明 PNG`;$('dimensions').textContent=`${lastImage.width} × ${lastImage.height} px`;$('status').textContent=`${styles[selected].name}${customGradient?'・自訂漸層':customColor?'・自訂色彩':''}。可在預覽圖片上按右鍵另存。`;
+}
+function choose(index){selected=index;customColor=null;customGradient=null;const s=styles[index];$('depth').value=s.depth;$('font').value=s.font||'serif';$('bend').value=35;$('style-name').textContent=s.name;$('color').value=s.fill[0];$('color-note').textContent='保留原生像素邊緣，拒絕平滑！';document.querySelectorAll('.style-tile').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));update()}
+styles.forEach((style,i)=>{const b=document.createElement('button');b.className='style-tile';b.type='button';b.title=style.name;b.setAttribute('aria-label',style.name);b.setAttribute('aria-pressed',String(i===selected));const img=new Image();img.alt='';img.src=render('WordArt',style,{size:19,pixel:1,depth:Math.min(style.depth,3),thumbnail:true}).toDataURL();b.append(img);b.addEventListener('click',()=>choose(i));b.addEventListener('keydown',e=>{let target=i;if(e.key==='ArrowRight')target=(i+1)%30;else if(e.key==='ArrowLeft')target=(i+29)%30;else if(e.key==='ArrowDown')target=(i+6)%30;else if(e.key==='ArrowUp')target=(i+24)%30;else return;e.preventDefault();choose(target);$('gallery').children[target].focus()});$('gallery').append(b)});
+for(const id of ['text','font','size','depth','bend','pixels','hollow','hollow-size','shadow-mode','shadow-angle','shadow-distance','shadow-opacity','shadow-color'])$(id).addEventListener('input',update);
+$('size').addEventListener('change',()=>{$('size').value=Math.min(240,Math.max(32,Number($('size').value)||120));update()});
+$('color').addEventListener('input',()=>{customGradient=null;customColor=$('color').value;$('color-note').textContent='已套用自訂色彩；重選樣式可還原。';update()});
+$('checker').addEventListener('change',()=>$('artboard').classList.toggle('checker',$('checker').checked));
+function save(){cancelAnimationFrame(pending);renderCurrent();if(!lastImage)return;const a=document.createElement('a');a.href=$('result').src;const name=$('text').value.replace(/[<>:"/\\|?*\x00-\x1f]/g,'').trim().slice(0,36)||'WordArt';a.download=`${name}-wordart.png`;document.body.append(a);a.click();a.remove();$('status').textContent='已送出透明 PNG 下載，祝你創作愉快！'}
+function reset(){$('text').value='WordArt';$('size').value=120;$('pixels').value=2;$('hollow').checked=false;$('hollow-size').value=100;$('shadow-mode').value='none';$('shadow-angle').value=135;$('shadow-distance').value=40;$('shadow-opacity').value=40;$('shadow-color').value='#808080';choose(28);$('app').classList.remove('minimized')}
+$('reference-preset').addEventListener('click',()=>{choose(15);$('pixels').value=2;$('text').value='認同請分享';$('size').value=144;$('font').value='kai';$('depth').value=0;$('bend').value=0;$('hollow').checked=true;$('hollow-size').value=100;$('shadow-mode').value='projected';$('shadow-angle').value=210;$('shadow-distance').value=80;$('shadow-opacity').value=35;$('shadow-color').value='#808080';update()});
+function closeMenus(){document.querySelectorAll('.menu-popup').forEach(p=>p.hidden=true);document.querySelectorAll('.menu>button').forEach(b=>b.setAttribute('aria-expanded','false'));$('start-popup').hidden=true;$('start').setAttribute('aria-expanded','false')}
+const actions={save,reset,gradient:openGradientEditor,edit:()=>{$('app').classList.remove('minimized');$('text').focus();$('text').select()},random:()=>choose((selected+1+Math.floor(Math.random()*29))%30),checker:()=>{$('checker').click()},help:()=>{if(!$('about').open)$('about').showModal()},maximize:()=>$('app').classList.toggle('maximized')};
+document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>{closeMenus();actions[b.dataset.action]()}));
+document.querySelectorAll('.menu>button').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const opened=b.getAttribute('aria-expanded')==='true';closeMenus();b.setAttribute('aria-expanded',String(!opened));b.nextElementSibling.hidden=opened}));
+document.addEventListener('click',closeMenus);document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenus();if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();if(!document.querySelector('dialog[open]'))save()}});
+$('start').addEventListener('click',e=>{e.stopPropagation();const opened=!$('start-popup').hidden;closeMenus();$('start-popup').hidden=opened;$('start').setAttribute('aria-expanded',String(!opened))});
+$('minimize').addEventListener('click',()=>$('app').classList.toggle('minimized'));$('task').addEventListener('click',()=>{$('app').classList.toggle('minimized');if(!$('app').classList.contains('minimized'))$('app').scrollIntoView({block:'start'})});$('maximize').addEventListener('click',actions.maximize);$('titlebar').addEventListener('dblclick',e=>{if(!e.target.closest('button'))actions.maximize()});$('help').addEventListener('click',actions.help);$('close-about').addEventListener('click',()=>$('about').close());
+function clock(){const d=new Date();$('clock').textContent=d.toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false});$('clock').dateTime=d.toISOString();$('clock').title=d.toLocaleDateString('zh-TW')}
+initClassicPalette();initGradientEditor();clock();setInterval(clock,30000);choose(28);installPixelFonts().catch(error=>console.warn('像素字型載入失敗，改用系統字型。',error));
+})();
+</script>
+</body>
+</html>
