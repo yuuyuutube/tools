@@ -362,7 +362,31 @@ for(const id of ['text','font','size','depth','bend','pixels','hollow','hollow-s
 $('size').addEventListener('change',()=>{$('size').value=Math.min(240,Math.max(32,Number($('size').value)||120));update()});
 $('color').addEventListener('input',()=>{customGradient=null;customColor=$('color').value;$('color-note').textContent='已套用自訂色彩；重選樣式可還原。';update()});
 $('checker').addEventListener('change',()=>$('artboard').classList.toggle('checker',$('checker').checked));
-function save(){cancelAnimationFrame(pending);renderCurrent();if(!lastImage)return;const a=document.createElement('a');a.href=$('result').src;const name=$('text').value.replace(/[<>:"/\\|?*\x00-\x1f]/g,'').trim().slice(0,36)||'WordArt';a.download=`${name}-wordart.png`;document.body.append(a);a.click();a.remove();$('status').textContent='已送出透明 PNG 下載，祝你創作愉快！'}
+async function save(){
+ cancelAnimationFrame(pending);renderCurrent();if(!lastImage)return;
+ const name=$('text').value.replace(/[<>:"/\\|?*\x00-\x1f]/g,'').trim().slice(0,36)||'WordArt';
+ // Build the file synchronously so share() keeps the tap's transient user activation.
+ const encoded=lastImage.toDataURL('image/png').split(',')[1],binary=atob(encoded),bytes=new Uint8Array(binary.length);
+ for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+ const file=new File([bytes],`${name}-wordart.png`,{type:'image/png'});
+ const mobile=!!(navigator.userAgentData?.mobile||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
+ if(mobile&&typeof navigator.share==='function'&&typeof navigator.canShare==='function'){
+  try{
+   if(navigator.canShare({files:[file]})){
+    await navigator.share({files:[file]});
+    $('status').textContent='已開啟系統分享，可儲存圖片或分享。';return;
+   }
+  }catch(error){
+   if(error.name==='AbortError'){$('status').textContent='已取消分享。';return;}
+   // Unsupported or failed file sharing falls back to a regular file download.
+  }
+ }
+ const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=file.name;
+ document.body.append(a);a.click();
+ // Keep the link and Blob alive while mobile browsers start handling the download.
+ setTimeout(()=>{a.remove();URL.revokeObjectURL(url)},60000);
+ $('status').textContent='已送出透明 PNG 下載，請查看瀏覽器下載項目。';
+}
 function reset(){$('text').value='WordArt';$('size').value=120;$('pixels').value=2;$('hollow').checked=false;$('hollow-size').value=100;$('shadow-mode').value='none';$('shadow-angle').value=135;$('shadow-distance').value=40;$('shadow-opacity').value=40;$('shadow-color').value='#808080';choose(28);$('app').classList.remove('minimized')}
 $('reference-preset').addEventListener('click',()=>{choose(15);$('pixels').value=2;$('text').value='認同請分享';$('size').value=144;$('font').value='kai';$('depth').value=0;$('bend').value=0;$('hollow').checked=true;$('hollow-size').value=100;$('shadow-mode').value='projected';$('shadow-angle').value=210;$('shadow-distance').value=80;$('shadow-opacity').value=35;$('shadow-color').value='#808080';update()});
 function closeMenus(){document.querySelectorAll('.menu-popup').forEach(p=>p.hidden=true);document.querySelectorAll('.menu>button').forEach(b=>b.setAttribute('aria-expanded','false'));$('start-popup').hidden=true;$('start').setAttribute('aria-expanded','false')}
