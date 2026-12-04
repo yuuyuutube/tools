@@ -46,6 +46,7 @@ textarea{font-family:'Win95Pixels18',sans-serif}dialog h2{font-family:'Win95Pixe
 @media(max-width:500px){.palette-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.palette-swatch{min-height:30px;aspect-ratio:auto}.palette-mode-row label,.palette-mode-row select{font-family:'Win95Pixels12',monospace;font-size:12px}}
 .fill-actions{display:flex;gap:5px;margin-top:8px}.fill-actions button{flex:1;padding:4px 6px;font:12px/1.5 'Win95Pixels12',monospace}.gradient-dialog{width:min(540px,calc(100% - 20px));max-height:calc(100dvh - 24px);overflow:auto}.gradient-dialog>.titlebar{position:sticky;top:0;z-index:2}.gradient-dialog .titlebar strong{flex:1}.gradient-dialog .titlebar button{width:22px;min-height:22px;height:22px;padding:0}.gradient-dialog .dialog-body{padding:10px 14px 12px}.gradient-tab{display:inline-block;border:1px solid;border-color:#fff #808080 #c0c0c0 #fff;padding:4px 16px;position:relative;top:1px;background:#c0c0c0}.gradient-content{border-top:1px solid #fff;padding-top:10px;display:grid;gap:10px}.gradient-colors-layout{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px}.gradient-modes{display:flex;flex-direction:column;gap:6px}.gradient-dialog input[type=radio]{accent-color:#000080;box-shadow:none;margin:0 6px 0 0;padding:0;width:14px;height:14px;flex-shrink:0}.gradient-modes label,.gradient-directions label{display:flex;align-items:center;white-space:nowrap;min-height:25px}.gradient-custom-colors{display:flex;flex-wrap:wrap;gap:10px 18px}.gradient-color-field{display:flex;align-items:center;gap:8px}.gradient-color-field label{white-space:nowrap}.gradient-preset-row label{display:block;margin-bottom:5px}.gradient-preset-row select{min-width:0}.gradient-lightness{margin-top:8px}.gradient-lightness label{display:flex;justify-content:space-between;font-size:12px;font-family:'Win95Pixels12',monospace}.gradient-transparency{display:grid;grid-template-columns:1fr 1fr;gap:18px}.gradient-transparency .range-head{font-size:12px;font-family:'Win95Pixels12',monospace;white-space:nowrap;gap:6px}.gradient-lower{display:grid;grid-template-columns:minmax(0,1fr) 194px;gap:12px}.gradient-directions{display:grid;grid-template-columns:1fr 1fr;gap:5px 8px}.gradient-directions label{font:12px/1.5 'Win95Pixels12',monospace}.gradient-variants{display:grid;grid-template-columns:1fr 1fr;gap:7px}.gradient-variant{padding:5px!important;height:49px;min-width:0}.gradient-variant img{width:100%;height:100%;display:block;image-rendering:pixelated;pointer-events:none}.gradient-variant[aria-pressed=true]{outline:1px dotted #000;outline-offset:-4px;box-shadow:inset 1px 1px #000,inset -1px -1px #fff,inset 2px 2px #808080}.gradient-examples{display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px;align-items:center}.gradient-example-box{height:85px;display:flex;align-items:center;justify-content:center;border:2px solid;border-color:#808080 #fff #fff #808080;background-color:#fff;overflow:hidden}.gradient-example-box img{max-width:100%;max-height:100%;image-rendering:pixelated;display:block}.gradient-example-box:first-child img{width:100%;height:100%}.gradient-dialog footer{position:sticky;bottom:0;background:#c0c0c0;padding:10px 15px 13px;border-top:1px solid #fff;display:flex;justify-content:flex-end;gap:8px}.gradient-dialog footer button{min-width:83px}.gradient-dialog footer .apply-gradient{outline:1px solid #000;outline-offset:1px}.gradient-note{font:12px/1.5 'Win95Pixels12',monospace;color:#444;margin:0}.gradient-dialog .group{padding:8px 10px 10px}
 @media(max-width:500px){.gradient-dialog .dialog-body{padding:8px 9px}.gradient-colors-layout{grid-template-columns:92px minmax(0,1fr);gap:8px}.gradient-modes label,.gradient-color-field label,.gradient-preset-row label{font:12px/1.5 'Win95Pixels12',monospace}.gradient-custom-colors{gap:8px}.gradient-color-field{gap:5px}.gradient-lower{grid-template-columns:minmax(0,1fr) 128px;gap:8px}.gradient-directions{grid-template-columns:1fr;gap:0}.gradient-variant{height:53px}.gradient-examples{grid-template-columns:104px minmax(0,1fr);gap:8px}.gradient-transparency{gap:12px}.gradient-dialog .group{padding:7px}.gradient-example-box{height:72px}}
+.font-import-actions{display:flex;gap:6px;flex-wrap:wrap}.font-import-actions button{font-size:12px}.hollow-control .pixel-note{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -69,20 +70,20 @@ textarea{font-family:'Win95Pixels18',sans-serif}dialog h2{font-family:'Win95Pixe
  <div class="toolbar"><button class="toolbutton" data-action="reset"><svg width="18" height="18" aria-hidden="true"><use href="#icon-new"/></svg>新增</button><button class="toolbutton" data-action="save"><svg width="18" height="18" aria-hidden="true"><use href="#icon-save"/></svg>另存圖片</button><span class="toolbar-divider"></span><button class="toolbutton" data-action="edit"><b style="font-family:serif;font-style:italic;font-size:19px;color:#000080;line-height:1">A</b>編輯文字</button><button class="toolbutton" data-action="random" title="隨機選取一種樣式">隨機樣式</button><span class="toolbar-note">把平凡的字，變成不平凡的回憶。</span></div>
  <div class="workspace">
   <section aria-labelledby="gallery-title"><h2 class="panel-title" id="gallery-title"><b style="font-weight:normal">選取文字藝術師樣式(<u>W</u>)：</b><span>30 STYLES</span></h2><div class="gallery" id="gallery" role="group" aria-label="文字藝術師樣式圖庫"></div><div class="gallery-caption"><strong id="style-name">彩虹拱門</strong><span>按一下套用樣式</span></div>
-   <fieldset class="group"><legend>編輯文字</legend><label class="text-label" for="text">在這裡輸入你的文字：<span id="char-count">7 / 80</span></label><textarea id="text" maxlength="80" spellcheck="false">WordArt</textarea><div class="font-row"><div class="field"><label for="font">字型(<u>F</u>)</label><select id="font"><option value="serif">經典襯線 / Times</option><option value="sans">粗黑體 / Arial Black</option><option value="mono">打字機 / Courier</option><option value="cjk">新細明體 / 明體</option><option value="kai">書法楷體 / 楷書</option></select></div><div class="field"><label for="size">字級</label><input id="size" type="number" min="32" max="240" step="4" value="120"></div></div></fieldset>
+   <fieldset class="group"><legend>編輯文字</legend><label class="text-label" for="text">在這裡輸入你的文字：<span id="char-count">7 / 80</span></label><textarea id="text" maxlength="80" spellcheck="false">WordArt</textarea><div class="font-row"><div class="field"><label for="font">字型(<u>F</u>)</label><select id="font"><option value="serif">經典襯線 / Times</option><option value="sans">粗黑體 / Arial Black</option><option value="mono">打字機 / Courier</option><option value="cjk">新細明體 / 明體</option><option value="kai">書法楷體 / 楷書</option><option value="outline" id="outline-font-option" disabled>載入字型輪廓後可選取</option></select></div><div class="field"><label for="size">字級</label><input id="size" type="number" min="32" max="240" step="4" value="120"></div></div></fieldset>
   </section>
   <section class="preview-panel" aria-labelledby="preview-title"><div class="preview-top"><h2 id="preview-title">作品預覽</h2><span class="format-tag">PNG · TRANSPARENT</span></div><div class="preview-frame"><div class="ruler" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div><div class="artboard checker" id="artboard"><img id="result" alt="文字藝術師成品，可按右鍵另存為透明 PNG" draggable="true"><span class="empty-message" id="empty" hidden>輸入一些文字，讓靈感回到 1995。</span></div><div class="preview-hint"><label><input type="checkbox" id="checker" checked>顯示透明格線</label><span id="dimensions">— × — px</span></div></div>
    <div class="settings"><fieldset class="group"><legend>藝術效果</legend><div class="range-line"><label class="range-head" for="depth">立體深度 <output id="depth-out">8</output></label><input id="depth" type="range" min="0" max="24" value="8"></div><div class="range-line"><label class="range-head" for="bend">彎曲程度 <output id="bend-out">35%</output></label><input id="bend" type="range" min="0" max="100" value="35"></div></fieldset><fieldset class="group"><legend>像素與色彩</legend><div class="color-line"><label for="pixels">鋸齒</label><select id="pixels" aria-label="像素粗細"><option value="1">1× 細緻</option><option value="2" selected>2× 經典</option><option value="3">3× 粗顆粒</option><option value="4">4× 超復古</option></select><input id="color" type="color" value="#ff3b21" aria-label="自訂文字顏色" title="改用自訂單色"><button id="color-classic" type="button" class="classic-color-trigger" aria-label="文字顏色：開啟經典色盤" aria-haspopup="dialog" hidden><span class="color-chip" aria-hidden="true"></span></button></div><div class="palette-mode-row"><label for="palette-mode">色盤</label><select id="palette-mode"><option value="modern">現代色盤</option><option value="classic">經典色盤</option></select></div><div class="palette-help" id="palette-help" hidden>文字、漸層與陰影共用經典預設色。</div><div class="fill-actions"><button type="button" data-action="gradient">填滿效果／漸層…</button><button type="button" id="restore-fill">還原配色</button></div><div class="pixel-note" id="color-note">保留原生像素邊緣，拒絕平滑！</div></fieldset>
    <fieldset class="group shadow-settings" id="shadow-settings"><legend>陰影設定</legend><div class="shadow-top"><select id="shadow-mode" aria-label="陰影類型"><option value="none">無陰影</option><option value="offset">一般陰影</option><option value="projected">平面投影</option></select><label for="shadow-color">顏色</label><input type="color" id="shadow-color" value="#808080" aria-label="陰影顏色"><button id="shadow-color-classic" type="button" class="classic-color-trigger" aria-label="陰影顏色：開啟經典色盤" aria-haspopup="dialog" hidden><span class="color-chip" aria-hidden="true"></span></button></div><div class="shadow-controls"><div class="range-line"><label class="range-head" for="shadow-angle">角度 <output id="shadow-angle-out">135°</output></label><input id="shadow-angle" type="range" min="0" max="359" value="135"></div><div class="range-line"><label class="range-head" for="shadow-distance">距離 <output id="shadow-distance-out">40 px</output></label><input id="shadow-distance" type="range" min="0" max="120" value="40"></div><div class="range-line"><label class="range-head" for="shadow-opacity">濃度 <output id="shadow-opacity-out">40%</output></label><input id="shadow-opacity" type="range" min="10" max="100" value="40"></div></div><div class="shadow-caption pixel-note">0° 向右，90° 向下；距離以輸出像素計算。</div></fieldset>
-   </div><div class="effect-options"><label><input id="hollow" type="checkbox">筆畫交叉鏤空</label><button id="reference-preset" type="button">套用參考圖效果</button></div><div class="hollow-control" id="hollow-control" hidden><label class="range-head" for="hollow-size">鏤空大小 <output id="hollow-size-out">100%</output></label><input id="hollow-size" type="range" min="40" max="150" value="100"><div class="pixel-note">依筆畫交叉處自動挖空；粗字或較大字級較明顯。</div></div>
+   </div><div class="effect-options"><label><input id="hollow" type="checkbox">筆畫交叉鏤空</label><button id="reference-preset" type="button">套用參考圖效果</button></div><div class="hollow-control" id="hollow-control" hidden><div class="font-import-actions"><button id="use-local-kai" type="button">使用本機標楷體</button><button id="import-outline-font" type="button">載入 TTF／OTF 字型…</button></div><input id="outline-font-file" type="file" accept=".ttf,.otf,.woff" hidden><div class="pixel-note" id="outline-font-status" role="status">請載入保留交疊輪廓的字型。Windows 可選 C:\Windows\Fonts\kaiu.ttf（標楷體），檔案只在本機解析。</div><div class="pixel-note" id="hollow-note">依字型原始輪廓挖空；已合併筆畫的字型不會出現額外破洞。</div></div>
   </section>
  </div>
  <div class="action-row"><div class="save-hint"><svg width="19" height="23" aria-hidden="true"><use href="#icon-mouse"/></svg><span>在作品上按右鍵 →「另存圖片」<br>透明格線不會出現在圖片裡。</span></div><button data-action="reset">重設</button><button class="save-primary toolbutton" data-action="save"><svg width="18" height="18" aria-hidden="true"><use href="#icon-save"/></svg>儲存透明 PNG</button></div>
  <footer class="statusbar" aria-live="polite"><span id="status">就緒。選一款樣式，開始你的文字藝術。</span><span id="pixel-status">像素模式：2×</span><span>背景：透明<i class="grip" aria-hidden="true"></i></span></footer>
 </main>
-<div class="desktop-footer"><span>100% LOCAL · NO UPLOAD · NO FONT DOWNLOAD</span><span>DESIGNED FOR YOUR INNER 90s KID.</span></div>
+<div class="desktop-footer"><span>100% LOCAL · NO UPLOAD</span><span>DESIGNED FOR YOUR INNER 90s KID.</span></div>
 <div class="taskbar"><button class="start-button" id="start" aria-expanded="false"><svg width="20" height="20" aria-hidden="true"><use href="#icon-start"/></svg>開始</button><span class="toolbar-divider"></span><button class="task-active" id="task"><svg width="18" height="18" aria-hidden="true"><use href="#icon-word"/></svg>文字藝術師產生器</button><time class="clock" id="clock"></time><div class="start-popup" id="start-popup" hidden><button data-action="reset">新增文字藝術</button><button data-action="save">儲存透明 PNG</button><button data-action="help">關於 WordArt 95</button></div></div>
-<dialog id="about"><div class="titlebar"><svg width="20" height="20" aria-hidden="true"><use href="#icon-word"/></svg><strong>關於文字藝術師</strong></div><div class="dialog-body"><h2>歡迎回到 1995。</h2><p>挑選樣式、輸入文字，調整字型、彎曲與立體效果，即時製作屬於你的 WordArt。</p><p>作品是真正的透明 PNG。請在預覽圖片上按右鍵另存，或按「儲存透明 PNG」。手機可長按圖片儲存。</p><p>每張圖都以低解析度繪製，再以整數倍放大，保留真正的鋸齒與像素。透明格線僅供預覽。</p><p>「色盤」可在現代自由選色與經典色盤之間切換，適用於文字、漸層與陰影。「填滿效果／漸層」提供單色明暗、雙色、預設配色、網底樣式、變化與起終點透明度，按確定後套用。切換色盤不會改動作品配色，選色後才會套用。「筆畫交叉鏤空」會在交會處挖出透明小孔，可調整大小；「陰影設定」可調整類型、角度、距離、濃度與顏色。完全在瀏覽器運作，無須連線或上傳文字。介面使用本機生成的像素字，作品字型依裝置安裝情況顯示。</p></div><footer><button id="close-about">確定</button></footer></dialog>
+<dialog id="about"><div class="titlebar"><svg width="20" height="20" aria-hidden="true"><use href="#icon-word"/></svg><strong>關於文字藝術師</strong></div><div class="dialog-body"><h2>歡迎回到 1995。</h2><p>挑選樣式、輸入文字，調整字型、彎曲與立體效果，即時製作屬於你的 WordArt。</p><p>作品是真正的透明 PNG。請在預覽圖片上按右鍵另存，或按「儲存透明 PNG」。手機可長按圖片儲存。</p><p>每張圖都以低解析度繪製，再以整數倍放大，保留真正的鋸齒與像素。透明格線僅供預覽。</p><p>「色盤」可在現代自由選色與經典色盤之間切換，適用於文字、漸層與陰影。「填滿效果／漸層」提供單色明暗、雙色、預設配色、網底樣式、變化與起終點透明度，按確定後套用。切換色盤不會改動作品配色，選色後才會套用。「筆畫交叉鏤空」須載入字型輪廓，使用奇偶填色挖空真正交疊的區域。可按「使用本機標楷體」（瀏覽器可能詢問字型存取權），或載入 Windows 的 C:\Windows\Fonts\kaiu.ttf。字型不會上傳；已合併輪廓的字型不會產生額外鏤空。「陰影設定」可調整類型、角度、距離、濃度與顏色。完全在瀏覽器運作，無須連線或上傳文字。介面使用本機生成的像素字，作品字型依裝置安裝情況顯示。</p></div><footer><button id="close-about">確定</button></footer></dialog>
 <dialog id="classic-palette" class="palette-dialog" aria-labelledby="palette-title"><div class="titlebar"><svg width="20" height="20" aria-hidden="true"><use href="#icon-start"/></svg><strong id="palette-title">經典色盤</strong><button id="close-palette" aria-label="關閉色盤">×</button></div><div class="dialog-body"><p id="palette-target-label">選取文字顏色：</p><div class="palette-grid" id="palette-grid" role="group" aria-label="經典色盤預設顏色"></div><div class="palette-current"><span class="color-chip" id="palette-current-chip" aria-hidden="true"></span><span>目前顏色：<code id="palette-current-value">#000000</code></span></div><p class="pixel-note" id="palette-current-note">按一下色塊即可套用。</p></div><footer><button id="cancel-palette">取消</button></footer></dialog>
 <dialog id="gradient-editor" class="gradient-dialog" aria-labelledby="gradient-title">
  <div class="titlebar"><svg width="20" height="20" aria-hidden="true"><use href="#icon-word"/></svg><strong id="gradient-title">填滿效果</strong><button id="close-gradient" aria-label="關閉填滿效果">×</button></div>
@@ -94,6 +95,8 @@ textarea{font-family:'Win95Pixels18',sans-serif}dialog h2{font-family:'Win95Pixe
   <p class="gradient-note">按「確定」套用；按「取消」保留原本配色。</p>
  </div></div><footer><button id="apply-gradient" class="apply-gradient">確定</button><button id="cancel-gradient">取消</button></footer>
 </dialog>
+<script src="wordart-assets/freetype-0.0.4.js"></script>
+<script src="wordart-assets/outline-font.js?v=2"></script>
 <script>
 (()=>{
 'use strict';
@@ -131,6 +134,7 @@ const styles=[
  {name:'紅色扭轉',fill:['#ffad87','#b30000'],outline:'#560000',shape:'wave',italic:true,depth:5,side:'#570000'}
 ];
 const families={serif:'"Times New Roman","Noto Serif TC","PMingLiU",serif',sans:'"Arial Black","Arial","PingFang TC",sans-serif',mono:'"Courier New",monospace',cjk:'"PMingLiU","Songti TC","Noto Serif TC",serif',kai:'"BiauKai","DFKai-SB","Kaiti TC","KaiTi",serif'};
+let outlineFont=null,fontBusy=false,fontError='',fontLoadVersion=0;
 let selected=28,customColor=null,pending=0,lastImage=null,paletteTarget=null,customGradient=null,gradientDraft=null;
 // Classic Paint's two rows of 14 colors (also documented by JS Paint's default_palette).
 // https://github.com/1j01/jspaint/blob/master/src/color-data.js
@@ -294,42 +298,45 @@ async function installPixelFonts(){
  }
  await Promise.all([[12,false],[14,false],[14,true],[18,false]].map(async([size,bold])=>{const face=new FontFace(`Win95Pixels${size}`,makeFont(size,bold),{weight:bold?'700':'400'});await face.load();document.fonts.add(face)}));
 }
-// Thin a binary glyph to its stroke skeleton, then find places with at least three branches.
-// The holes are carved through the final composition, so they stay transparent over any background.
-function intersectionHoles(shape,strength){
- const width=shape.width+4,height=shape.height+4,n=width*height,ink=new Uint8Array(n),skeleton=new Uint8Array(n),distance=new Uint16Array(n),source=shape.getContext('2d').getImageData(0,0,shape.width,shape.height).data;
- for(let y=0;y<shape.height;y++)for(let x=0;x<shape.width;x++)if(source[(y*shape.width+x)*4+3])ink[(y+2)*width+x+2]=1;
- skeleton.set(ink);for(let i=0;i<n;i++)distance[i]=ink[i]?4096:0;
- for(let y=1;y<height-1;y++)for(let x=1;x<width-1;x++){const i=y*width+x;if(ink[i])distance[i]=1+Math.min(distance[i-1],distance[i-width],distance[i-width-1],distance[i-width+1])}
- for(let y=height-2;y>0;y--)for(let x=width-2;x>0;x--){const i=y*width+x;if(ink[i])distance[i]=Math.min(distance[i],1+Math.min(distance[i+1],distance[i+width],distance[i+width-1],distance[i+width+1]))}
- const around=i=>[skeleton[i-width],skeleton[i-width+1],skeleton[i+1],skeleton[i+width+1],skeleton[i+width],skeleton[i+width-1],skeleton[i-1],skeleton[i-width-1]];
- let changed=true;
- for(let iteration=0;changed&&iteration<100;iteration++){
-  changed=false;
-  for(let pass=0;pass<2;pass++){const remove=[];for(let y=1;y<height-1;y++)for(let x=1;x<width-1;x++){const i=y*width+x;if(!skeleton[i])continue;const a=around(i),sum=a.reduce((s,v)=>s+v,0);if(sum<2||sum>6)continue;let transitions=0;for(let k=0;k<8;k++)if(!a[k]&&a[(k+1)%8])transitions++;if(transitions!==1)continue;if(pass===0?(a[0]*a[2]*a[4]||a[2]*a[4]*a[6]):(a[0]*a[2]*a[6]||a[0]*a[4]*a[6]))continue;remove.push(i)}for(const i of remove)skeleton[i]=0;if(remove.length)changed=true}
- }
- const junctions=new Uint8Array(n);
- for(let y=1;y<height-1;y++)for(let x=1;x<width-1;x++){const i=y*width+x;if(!skeleton[i]||distance[i]<2)continue;const a=around(i);let branches=0;for(let k=0;k<8;k++)if(!a[k]&&a[(k+1)%8])branches++;if(branches>=3)junctions[i]=1}
- const holes=canvas(shape.width,shape.height),h=holes.getContext('2d'),seen=new Uint8Array(n);h.fillStyle='#000';
- for(let i=0;i<n;i++){if(!junctions[i]||seen[i])continue;const queue=[i];seen[i]=1;let center=i;for(let j=0;j<queue.length;j++){const at=queue[j];if(distance[at]>distance[center])center=at;for(const delta of[-width-1,-width,-width+1,-1,1,width-1,width,width+1]){const next=at+delta;if(next>=0&&next<n&&junctions[next]&&!seen[next]){seen[next]=1;queue.push(next)}}}
-  const cx=center%width-2,cy=Math.floor(center/width)-2,r=Math.max(1,Math.round(distance[center]*.72*strength/100));
-  for(let dy=-r;dy<=r;dy++){const half=r-Math.abs(dy);h.fillRect(cx-half,cy+dy,half*2+1,1)}
- }
- return holes;
-}
 function render(text,style,opts={}){
  const pixel=opts.pixel||2,size=Math.max(8,(opts.size||120)/pixel),depth=Math.round((opts.depth??style.depth)/pixel),bend=(opts.bend??35)/100;
- const family=families[opts.font||style.font||'serif'];
- const lines=text.split('\n'),vertical=style.shape==='vertical';
- const lineHeight=size*1.15,pad=Math.ceil(size*.8),measure=canvas(1,1).getContext('2d');measure.font=`${style.italic?'italic ':''}900 ${size}px ${family}`;
- const glyphs=Array.from(text.replace(/\n/g,'')),naturalWidth=vertical?size*1.4:Math.max(...lines.map(t=>measure.measureText(t).width),1);
+ const fontKey=opts.font||style.font||'serif',vector=fontKey==='outline'?outlineFont:null,family=families[fontKey]||families.kai;
+ const lines=text.split('\n'),vertical=style.shape==='vertical',lineHeight=size*1.15,pad=Math.ceil(size*.8),measure=canvas(1,1).getContext('2d');measure.font=(style.italic?'italic ':'')+'900 '+size+'px '+family;
+ const width=str=>vector?Array.from(str).reduce((sum,ch)=>sum+(vector.has(ch)?vector.width(ch,size):measure.measureText(ch).width),0):measure.measureText(str).width;
+ const glyphs=Array.from(text.replace(/\n/g,'')),naturalWidth=vertical?size*1.4:Math.max(...lines.map(width),1);
  const scaleX=Math.min(1,1100/naturalWidth),textWidth=Math.ceil(naturalWidth*scaleX),textHeight=vertical?Math.min(glyphs.length,80)*size*.92:lines.length*lineHeight;
- const mask=canvas(textWidth+pad*2,Math.min(1250,textHeight)+pad*2),m=mask.getContext('2d');m.font=measure.font;m.fillStyle='#000';m.textBaseline='alphabetic';
- if(vertical){const vscale=Math.min(1,1250/Math.max(1,textHeight));m.scale(1,vscale);glyphs.forEach((g,i)=>{m.fillText(g,pad+(textWidth-m.measureText(g).width)/2,pad+size+i*size*.92)})}
- else{m.translate(pad,pad);m.scale(scaleX,Math.min(1,1250/Math.max(1,textHeight)));lines.forEach((line,i)=>{const x=(naturalWidth-m.measureText(line).width)/2;m.fillText(line,x,size+i*lineHeight)})}
- const tight=crop(harden(mask)),amp=Math.round(size*.82*bend),warped=canvas(tight.width,tight.height+amp*3+6),w=warped.getContext('2d');w.imageSmoothingEnabled=false;
- for(let x=0;x<tight.width;x++){const p=x/Math.max(1,tight.width-1);let dy=0,sy=1;switch(style.shape){case'arch':dy=-Math.sin(p*Math.PI)*amp;break;case'valley':dy=Math.sin(p*Math.PI)*amp;break;case'wave':dy=Math.sin(p*Math.PI*2)*amp*.65;break;case'rise':dy=(1-p)*amp*1.8;break;case'fall':dy=p*amp*1.8;break;case'fan':sy=.55+Math.sin(p*Math.PI)*.45;dy=(1-sy)*tight.height;break;case'perspective':sy=.5+p*.5;dy=(1-sy)*tight.height*.6;break;}w.drawImage(tight,x,0,1,tight.height,x,Math.round(amp+dy),1,Math.max(1,Math.round(tight.height*sy)))}
- const shape=crop(harden(warped)),holes=opts.hollow?intersectionHoles(shape,opts.hollowSize||100):null,face=canvas(shape.width,shape.height),f=face.getContext('2d');f.drawImage(shape,0,0);
+ const mw=textWidth+pad*2,mh=Math.ceil(Math.min(1250,textHeight)+pad*2),quality=vector?Math.max(1,Math.min(4,Math.floor(Math.sqrt(6000000/(mw*mh))))):1;
+ function textMask(rule){
+  const mask=canvas(mw*quality,mh*quality),m=mask.getContext('2d');m.scale(quality,quality);m.font=measure.font;m.fillStyle='#000';m.textBaseline='alphabetic';
+  function draw(str,x,y){
+   if(!vector){m.fillText(str,x,y);return}
+   for(const ch of str){if(vector.has(ch))vector.draw(m,ch,x,y,size,rule,style.italic);else m.fillText(ch,x,y);x+=width(ch)}
+  }
+  if(vertical){m.scale(1,Math.min(1,1250/Math.max(1,textHeight)));glyphs.forEach((g,i)=>draw(g,pad+(textWidth-width(g))/2,pad+size+i*size*.92))}
+  else{m.translate(pad,pad);m.scale(scaleX,Math.min(1,1250/Math.max(1,textHeight)));lines.forEach((line,i)=>draw(line,(naturalWidth-width(line))/2,size+i*lineHeight))}
+  return mask;
+ }
+ const solid=textMask('nonzero'),overlap=vector&&opts.hollow?WordArtOutline.overlapMask(solid,textMask('evenodd')):null;
+ function downsample(source){const c=canvas(mw,mh);c.getContext('2d').drawImage(source,0,0,c.width,c.height);return harden(c)}
+ const mask=downsample(solid),holeMask=overlap?downsample(overlap):null,data=mask.getContext('2d').getImageData(0,0,mw,mh).data;
+ let l=mw,r=-1,t=mh,b=-1;for(let y=0;y<mh;y++)for(let x=0;x<mw;x++)if(data[(y*mw+x)*4+3]){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y)}
+ if(r<l){l=t=0;r=b=0}
+ const tw=r-l+1,th=b-t+1,amp=Math.round(size*.82*bend);
+ function tightMask(source){const c=canvas(tw,th);c.getContext('2d').drawImage(source,l,t,tw,th,0,0,tw,th);return c}
+ const tight=tightMask(mask),tightHoles=holeMask?tightMask(holeMask):null;
+ // Both masks share EXACTLY the same crop and deformation coordinates.
+ function warp(source){
+  const result=canvas(tw,th+amp*3+6),w=result.getContext('2d');w.imageSmoothingEnabled=false;
+  for(let x=0;x<tw;x++){const p=x/Math.max(1,tw-1);let dy=0,sy=1;switch(style.shape){case'arch':dy=-Math.sin(p*Math.PI)*amp;break;case'valley':dy=Math.sin(p*Math.PI)*amp;break;case'wave':dy=Math.sin(p*Math.PI*2)*amp*.65;break;case'rise':dy=(1-p)*amp*1.8;break;case'fall':dy=p*amp*1.8;break;case'fan':sy=.55+Math.sin(p*Math.PI)*.45;dy=(1-sy)*th;break;case'perspective':sy=.5+p*.5;dy=(1-sy)*th*.6;break;}w.drawImage(source,x,0,1,th,x,Math.round(amp+dy),1,Math.max(1,Math.round(th*sy)))}
+  return harden(result);
+ }
+ const warped=warp(tight),shape=crop(warped),holes=tightHoles?canvas(shape.width,shape.height):null;
+ if(holes){
+  const pixels=warped.getContext('2d').getImageData(0,0,warped.width,warped.height).data;let x0=warped.width,y0=warped.height;
+  for(let y=0;y<warped.height;y++)for(let x=0;x<warped.width;x++)if(pixels[(y*warped.width+x)*4+3]){x0=Math.min(x0,x);y0=Math.min(y0,y)}
+  holes.getContext('2d').drawImage(warp(tightHoles),-x0,-y0);
+ }
+ const face=canvas(shape.width,shape.height),f=face.getContext('2d');f.drawImage(shape,0,0);
  if(holes){f.globalCompositeOperation='destination-out';f.drawImage(holes,0,0)}
  const border=style.outline?1:0,hasShadow=opts.shadowMode&&opts.shadowMode!=='none',angle=(opts.shadowAngle??135)*Math.PI/180,reach=(opts.shadowDistance??40)/pixel,dx=Math.cos(angle)*reach,dy=Math.sin(angle)*reach;
  const transform=opts.shadowMode==='projected'?[1,0,-dx/shape.height,.22-dy/shape.height,dx,shape.height*.78+dy]:[1,0,0,1,Math.round(dx),Math.round(dy)];
@@ -341,29 +348,61 @@ function render(text,style,opts={}){
  if(border){const outline=tint(face,[style.outline]);for(let y=-1;y<=1;y++)for(let x=-1;x<=1;x++)ctx.drawImage(outline,ox+x,oy+y)}
  ctx.drawImage(tint(face,opts.color?[opts.color]:style.fill,style.gradient==='horizontal',opts.gradient),ox,oy);
  if(holes){ctx.globalCompositeOperation='destination-out';ctx.drawImage(holes,ox,oy);ctx.globalCompositeOperation='source-over'}
- // Preserve deliberate shadow opacity. Only masks, never the composed translucent shadow, are hardened.
- const trimmed=crop(work),padding=opts.thumbnail?2:8,output=canvas((trimmed.width+padding*2)*pixel,(trimmed.height+padding*2)*pixel),o=output.getContext('2d');o.imageSmoothingEnabled=false;o.drawImage(trimmed,padding*pixel,padding*pixel,trimmed.width*pixel,trimmed.height*pixel);return output;
+ // Deliberate shadow/gradient opacity is preserved; only coverage masks are binary.
+ const trimmed=crop(work),padding=opts.thumbnail?2:8,output=canvas((trimmed.width+padding*2)*pixel,(trimmed.height+padding*2)*pixel),o=output.getContext('2d');o.imageSmoothingEnabled=false;o.drawImage(trimmed,padding*pixel,padding*pixel,trimmed.width*pixel,trimmed.height*pixel);
+ output.overlapPixels=holes?holes.getContext('2d').getImageData(0,0,holes.width,holes.height).data.reduce((sum,v,i)=>sum+(i%4===3&&v===255?1:0),0):0;return output;
 }
 function update(){cancelAnimationFrame(pending);pending=requestAnimationFrame(renderCurrent)}
 function renderCurrent(){
  pending=0;
   const text=$('text').value;const size=Math.min(240,Math.max(32,Number($('size').value)||120));const pixel=Number($('pixels').value);
   $('char-count').textContent=`${Array.from(text).length} / 80`;$('depth-out').value=$('depth').value;$('bend-out').value=$('bend').value+'%';$('pixel-status').textContent=`像素模式：${pixel}×`;
-  $('hollow-control').hidden=!$('hollow').checked;$('hollow-size-out').value=$('hollow-size').value+'%';$('shadow-angle-out').value=$('shadow-angle').value+'°';$('shadow-distance-out').value=$('shadow-distance').value+' px';$('shadow-opacity-out').value=$('shadow-opacity').value+'%';
+  $('hollow-control').hidden=!$('hollow').checked;$('shadow-angle-out').value=$('shadow-angle').value+'°';$('shadow-distance-out').value=$('shadow-distance').value+' px';$('shadow-opacity-out').value=$('shadow-opacity').value+'%';
   const shadowOff=$('shadow-mode').value==='none';$('shadow-settings').dataset.off=String(shadowOff);for(const id of['shadow-angle','shadow-distance','shadow-opacity','shadow-color'])$(id).disabled=shadowOff;syncColorControls();
-  const empty=!text.trim();$('empty').hidden=!empty;$('result').hidden=empty;document.querySelectorAll('[data-action="save"]').forEach(b=>b.disabled=empty);
+  const empty=!text.trim();$('empty').hidden=!empty;$('result').hidden=empty;document.querySelectorAll('[data-action="save"]').forEach(b=>b.disabled=empty||fontBusy||($('hollow').checked&&($('font').value!=='outline'||!outlineFont)));
   if(empty){lastImage=null;$('result').removeAttribute('src');$('dimensions').textContent='— × — px';$('status').textContent='請先輸入文字。';return}
-  lastImage=render(text,styles[selected],{size,pixel,depth:Number($('depth').value),bend:Number($('bend').value),font:$('font').value,color:customColor,gradient:customGradient,hollow:$('hollow').checked,hollowSize:Number($('hollow-size').value),shadowMode:$('shadow-mode').value,shadowAngle:Number($('shadow-angle').value),shadowDistance:Number($('shadow-distance').value),shadowOpacity:Number($('shadow-opacity').value),shadowColor:$('shadow-color').value});
-  $('result').src=lastImage.toDataURL('image/png');$('result').alt=`${text} — ${styles[selected].name}，透明 PNG`;$('dimensions').textContent=`${lastImage.width} × ${lastImage.height} px`;$('status').textContent=`${styles[selected].name}${customGradient?'・自訂漸層':customColor?'・自訂色彩':''}。可在預覽圖片上按右鍵另存。`;
+  lastImage=render(text,styles[selected],{size,pixel,depth:Number($('depth').value),bend:Number($('bend').value),font:$('font').value,color:customColor,gradient:customGradient,hollow:$('hollow').checked,shadowMode:$('shadow-mode').value,shadowAngle:Number($('shadow-angle').value),shadowDistance:Number($('shadow-distance').value),shadowOpacity:Number($('shadow-opacity').value),shadowColor:$('shadow-color').value});
+  $('hollow-note').textContent=outlineMessage(text)||'依字型原始輪廓挖空；已合併筆畫的字型不會出現額外破洞。';
+  $('result').src=lastImage.toDataURL('image/png');$('result').alt=`${text} — ${styles[selected].name}，透明 PNG`;$('dimensions').textContent=`${lastImage.width} × ${lastImage.height} px`;$('status').textContent=`${styles[selected].name}${customGradient?'・自訂漸層':customColor?'・自訂色彩':''}。${outlineMessage(text)||'可在預覽圖片上按右鍵另存。'}`;
 }
-function choose(index){selected=index;customColor=null;customGradient=null;const s=styles[index];$('depth').value=s.depth;$('font').value=s.font||'serif';$('bend').value=35;$('style-name').textContent=s.name;$('color').value=s.fill[0];$('color-note').textContent='保留原生像素邊緣，拒絕平滑！';document.querySelectorAll('.style-tile').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));update()}
+async function acceptOutlineFont(read,label){
+ const version=++fontLoadVersion;fontBusy=true;fontError='';$('outline-font-status').textContent='正在讀取字型輪廓…';update();
+ try{
+  const buffer=await read();if(version!==fontLoadVersion)return;
+  const parsed=await WordArtOutline.parse(buffer);
+  if(version!==fontLoadVersion){parsed.dispose();return}
+  outlineFont?.dispose();outlineFont=parsed;
+  $('outline-font-option').disabled=false;$('outline-font-option').textContent=parsed.name+' / 向量輪廓';$('font').value='outline';
+  $('outline-font-status').textContent='已載入：'+label+'。檔案僅供本次使用，不會上傳。';
+ }catch(error){if(version!==fontLoadVersion)return;fontError=error.name==='AbortError'?'已取消字型載入。':error.message||'無法讀取字型。';$('outline-font-status').textContent=fontError+' 可改用「載入 TTF／OTF 字型」。';}
+ finally{if(version===fontLoadVersion){fontBusy=false;update()}}
+}
+function outlineMessage(text){
+ if(fontBusy)return '正在讀取字型輪廓，完成後即可儲存。';
+ if(!$('hollow').checked)return '';
+ if($('font').value!=='outline'||!outlineFont)return '鏤空尚未套用：請使用本機標楷體或載入 TTF／OTF 字型。';
+ const missing=Array.from(new Set(Array.from(text).filter(ch=>ch.trim()&&!outlineFont.has(ch))));
+ return missing.length?'「'+missing.join('')+'」不在載入字型內，改用系統字型，這些字不套用鏤空。':lastImage?.overlapPixels?'已套用原始輪廓鏤空；只有字型實際交疊處會透明。':'目前字型與文字沒有可見的交疊鏤空；可改用標楷體、較大字級或 1× 細緻。';
+}
+function choose(index){selected=index;customColor=null;customGradient=null;const s=styles[index];$('depth').value=s.depth;$('font').value=$('hollow').checked&&outlineFont?'outline':s.font||'serif';$('bend').value=35;$('style-name').textContent=s.name;$('color').value=s.fill[0];$('color-note').textContent='保留原生像素邊緣，拒絕平滑！';document.querySelectorAll('.style-tile').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));update()}
 styles.forEach((style,i)=>{const b=document.createElement('button');b.className='style-tile';b.type='button';b.title=style.name;b.setAttribute('aria-label',style.name);b.setAttribute('aria-pressed',String(i===selected));const img=new Image();img.alt='';img.src=render('WordArt',style,{size:19,pixel:1,depth:Math.min(style.depth,3),thumbnail:true}).toDataURL();b.append(img);b.addEventListener('click',()=>choose(i));b.addEventListener('keydown',e=>{let target=i;if(e.key==='ArrowRight')target=(i+1)%30;else if(e.key==='ArrowLeft')target=(i+29)%30;else if(e.key==='ArrowDown')target=(i+6)%30;else if(e.key==='ArrowUp')target=(i+24)%30;else return;e.preventDefault();choose(target);$('gallery').children[target].focus()});$('gallery').append(b)});
-for(const id of ['text','font','size','depth','bend','pixels','hollow','hollow-size','shadow-mode','shadow-angle','shadow-distance','shadow-opacity','shadow-color'])$(id).addEventListener('input',update);
+for(const id of ['text','font','size','depth','bend','pixels','hollow','shadow-mode','shadow-angle','shadow-distance','shadow-opacity','shadow-color'])$(id).addEventListener('input',update);
+$('import-outline-font').addEventListener('click',()=>$('outline-font-file').click());
+$('hollow').addEventListener('input',()=>{if($('hollow').checked&&outlineFont){$('font').value='outline';update()}});
+$('outline-font-file').addEventListener('change',()=>{const file=$('outline-font-file').files[0];$('outline-font-file').value='';if(file)acceptOutlineFont(()=>file.arrayBuffer(),file.name)});
+$('use-local-kai').addEventListener('click',()=>{
+ if(typeof window.queryLocalFonts!=='function'){$('outline-font-status').textContent='此瀏覽器請手動選取字型；Windows 可選 C:\Windows\Fonts\kaiu.ttf。';$('outline-font-file').click();return}
+ acceptOutlineFont(async()=>{
+  const fonts=await window.queryLocalFonts(),kai=fonts.find(f=>/DFKai|BiauKai|標楷體|Kaiti TC/i.test(f.family+' '+f.fullName+' '+f.postscriptName));
+  if(!kai)throw new Error('找不到本機標楷體，請手動選取 kaiu.ttf 或其他有交疊輪廓的字型。');
+  return (await kai.blob()).arrayBuffer();
+ },'本機標楷體');
+});
 $('size').addEventListener('change',()=>{$('size').value=Math.min(240,Math.max(32,Number($('size').value)||120));update()});
 $('color').addEventListener('input',()=>{customGradient=null;customColor=$('color').value;$('color-note').textContent='已套用自訂色彩；重選樣式可還原。';update()});
 $('checker').addEventListener('change',()=>$('artboard').classList.toggle('checker',$('checker').checked));
 async function save(){
- cancelAnimationFrame(pending);renderCurrent();if(!lastImage)return;
+ cancelAnimationFrame(pending);renderCurrent();if(!lastImage||fontBusy||($('hollow').checked&&($('font').value!=='outline'||!outlineFont)))return;
  const name=$('text').value.replace(/[<>:"/\\|?*\x00-\x1f]/g,'').trim().slice(0,36)||'WordArt';
  // Build the file synchronously so share() keeps the tap's transient user activation.
  const encoded=lastImage.toDataURL('image/png').split(',')[1],binary=atob(encoded),bytes=new Uint8Array(binary.length);
@@ -387,8 +426,8 @@ async function save(){
  setTimeout(()=>{a.remove();URL.revokeObjectURL(url)},60000);
  $('status').textContent='已送出透明 PNG 下載，請查看瀏覽器下載項目。';
 }
-function reset(){$('text').value='WordArt';$('size').value=120;$('pixels').value=2;$('hollow').checked=false;$('hollow-size').value=100;$('shadow-mode').value='none';$('shadow-angle').value=135;$('shadow-distance').value=40;$('shadow-opacity').value=40;$('shadow-color').value='#808080';choose(28);$('app').classList.remove('minimized')}
-$('reference-preset').addEventListener('click',()=>{choose(15);$('pixels').value=2;$('text').value='認同請分享';$('size').value=144;$('font').value='kai';$('depth').value=0;$('bend').value=0;$('hollow').checked=true;$('hollow-size').value=100;$('shadow-mode').value='projected';$('shadow-angle').value=210;$('shadow-distance').value=80;$('shadow-opacity').value=35;$('shadow-color').value='#808080';update()});
+function reset(){$('text').value='WordArt';$('size').value=120;$('pixels').value=2;$('hollow').checked=false;$('shadow-mode').value='none';$('shadow-angle').value=135;$('shadow-distance').value=40;$('shadow-opacity').value=40;$('shadow-color').value='#808080';choose(28);$('app').classList.remove('minimized')}
+$('reference-preset').addEventListener('click',()=>{choose(15);$('pixels').value=2;$('text').value='認同請分享';$('size').value=144;$('font').value=outlineFont?'outline':'kai';$('depth').value=0;$('bend').value=0;$('hollow').checked=true;$('shadow-mode').value='projected';$('shadow-angle').value=210;$('shadow-distance').value=80;$('shadow-opacity').value=35;$('shadow-color').value='#808080';update()});
 function closeMenus(){document.querySelectorAll('.menu-popup').forEach(p=>p.hidden=true);document.querySelectorAll('.menu>button').forEach(b=>b.setAttribute('aria-expanded','false'));$('start-popup').hidden=true;$('start').setAttribute('aria-expanded','false')}
 const actions={save,reset,gradient:openGradientEditor,edit:()=>{$('app').classList.remove('minimized');$('text').focus();$('text').select()},random:()=>choose((selected+1+Math.floor(Math.random()*29))%30),checker:()=>{$('checker').click()},help:()=>{if(!$('about').open)$('about').showModal()},maximize:()=>$('app').classList.toggle('maximized')};
 document.querySelectorAll('[data-action]').forEach(b=>b.addEventListener('click',()=>{closeMenus();actions[b.dataset.action]()}));
