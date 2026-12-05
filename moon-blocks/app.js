@@ -1,0 +1,199 @@
+const guide = document.querySelector('#guide');
+const guideButton = document.querySelector('#open-guide');
+guideButton.addEventListener('click', () => {
+  clearTimeout(shakeSample?.timer);
+  shakeSample = undefined;
+  quietSince = null;
+  readyToToss = false;
+  guide.showModal();
+});
+guide.addEventListener('close', () => guideButton.focus());
+
+const enableButton = document.querySelector('#enable-motion');
+const castButton = document.querySelector('#cast');
+const motionStatus = document.querySelector('#motion-status');
+const resultText = document.querySelector('#result');
+const streakText = document.querySelector('#streak');
+const announcement = document.querySelector('#announcement');
+
+const motionAPI = window.DeviceMotionEvent;
+const probeDuration = 1800;
+const restDuration = 230;
+const sampleDuration = 85;
+const standingOdds = 100_000; // Simulation setting, no universal measured rate is available.
+const uint32Range = 2 ** 32;
+// Observed counts in Table 3 of the 44th national science fair study.
+// https://twsf.ntsec.gov.tw/activity/race-1/44/pdf/080407.pdf#page=10
+const observed = [
+  { count: 2818, name: '聖筊', description: '一平一凸', holy: true },
+  { count: 1377, name: '笑筊', description: '兩平面', flat: true },
+  { count: 1405, name: '陰筊', description: '兩凸面', flat: false },
+];
+const observedTotal = observed.reduce((total, outcome) => total + outcome.count, 0);
+let inputMode = 'checking';
+let probeTimer;
+let quietSince = null;
+let readyToToss = false;
+let shakeSample;
+let casting = false;
+let streak = 0;
+
+function setInput(mode, message) {
+  inputMode = mode;
+  document.body.dataset.input = mode;
+  motionStatus.textContent = message;
+  enableButton.hidden = mode !== 'permission';
+  castButton.hidden = mode !== 'button';
+}
+
+function useButton(message = '無法取得動態感測，請點擊擲筊') {
+  clearTimeout(probeTimer);
+  setInput('button', message);
+}
+
+function startProbe() {
+  clearTimeout(probeTimer);
+  setInput('checking', '正在偵測動態感測');
+  if (!document.hidden) probeTimer = setTimeout(useButton, probeDuration);
+}
+
+function watchMotion() {
+  window.addEventListener('devicemotion', onMotion, { passive: true });
+  startProbe();
+}
+
+enableButton.addEventListener('click', async () => {
+  if (inputMode !== 'permission' || enableButton.disabled) return;
+  enableButton.disabled = true;
+
+  let permission;
+  try {
+    permission = await motionAPI.requestPermission();
+  } catch {
+    permission = 'denied';
+  }
+
+  if (permission === 'granted') {
+    watchMotion();
+  } else {
+    useButton('未取得動態感測權限，請點擊擲筊');
+    castButton.focus();
+  }
+});
+
+function onMotion({ rotationRate, acceleration }) {
+  if (!rotationRate || document.hidden) return;
+  const rates = [rotationRate.alpha, rotationRate.beta, rotationRate.gamma];
+  if (!rates.some(Number.isFinite)) return;
+
+  if (inputMode !== 'motion') {
+    clearTimeout(probeTimer);
+    setInput('motion', '默念後，輕甩手機擲筊');
+  }
+
+  if (casting || guide.open) return;
+  const now = performance.now();
+  const rotation = Math.hypot(...rates.filter(Number.isFinite));
+  const linear = acceleration ? Math.hypot(...[acceleration.x, acceleration.y, acceleration.z].filter(Number.isFinite)) : 0;
+
+  // A twist can trigger on its own, while a flick can combine rotation and acceleration.
+  const impulse = Math.max(rotation / 145, Math.min(rotation / 78, linear / 5));
+  const strength = Math.min(1, (impulse - 1 + 0.25 * Math.min(linear / 12, 1)) / 1.55);
+  if (shakeSample) {
+    shakeSample.peak = Math.max(shakeSample.peak, strength);
+    return;
+  }
+
+  // Rearm only after the phone settles, so a single shake counts once.
+  if (rotation < 45 && linear < 3) {
+    quietSince ??= now;
+    if (now - quietSince >= restDuration) readyToToss = true;
+    return;
+  }
+
+  quietSince = null;
+  if (!readyToToss || impulse < 1) return;
+
+  readyToToss = false;
+  // The first sample can precede the strongest part of the flick.
+  const timer = setTimeout(() => {
+    const { peak } = shakeSample;
+    shakeSample = undefined;
+    void toss(peak);
+  }, sampleDuration);
+  shakeSample = { peak: strength, timer };
+}
+
+document.addEventListener('visibilitychange', () => {
+  clearTimeout(shakeSample?.timer);
+  shakeSample = undefined;
+  quietSince = null;
+  readyToToss = false;
+  if (inputMode === 'checking' || inputMode === 'motion') startProbe();
+});
+
+castButton.addEventListener('click', () => {
+  if (inputMode === 'button') void toss();
+});
+
+function randomBelow(limit) {
+  const random = new Uint32Array(1);
+  const cutoff = uint32Range - uint32Range % limit;
+  // Discard the incomplete range so every value is equally likely.
+  do {
+    crypto.getRandomValues(random);
+  } while (random[0] >= cutoff);
+  return random[0] % limit;
+}
+
+function drawOutcome() {
+  if (randomBelow(standingOdds) === 0) {
+    const pose = randomBelow(8);
+    return {
+      name: '立筊', description: '一片直立',
+      faces: [Boolean(pose & 1), Boolean(pose & 2)], standingIndex: pose >> 2,
+    };
+  }
+
+  let roll = randomBelow(observedTotal);
+  for (const outcome of observed) {
+    if (roll < outcome.count) {
+      const flat = outcome.holy ? randomBelow(2) === 0 : outcome.flat;
+      return { ...outcome, faces: [flat, outcome.holy ? !flat : flat], standingIndex: -1 };
+    }
+    roll -= outcome.count;
+  }
+}
+
+async function toss(strength = 0.45) {
+  if (casting || guide.open) return;
+  casting = true;
+  readyToToss = false;
+  quietSince = null;
+  castButton.disabled = true;
+  castButton.textContent = '擲筊中';
+  announcement.textContent = '';
+  resultText.textContent = '擲筊中';
+  resultText.classList.remove('standing');
+
+  const { name, description, holy, faces, standingIndex } = drawOutcome();
+  await cupStage.toss(faces, strength, standingIndex);
+
+  const standing = standingIndex >= 0;
+  if (!standing) streak = holy ? streak + 1 : 0;
+  resultText.classList.toggle('standing', standing);
+  resultText.textContent = name;
+  streakText.textContent = streak;
+  announcement.textContent = `${name}，${description}。連續聖筊 ${streak} 次。`;
+  castButton.textContent = '再擲一次';
+  castButton.disabled = false;
+  casting = false;
+}
+
+if (!window.isSecureContext || !motionAPI) {
+  useButton();
+} else if (typeof motionAPI.requestPermission === 'function') {
+  setInput('permission', '允許動態感測後即可輕甩手機擲筊');
+} else {
+  watchMotion();
+}
