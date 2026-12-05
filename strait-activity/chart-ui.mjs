@@ -1,8 +1,8 @@
 export const plane='M22 12l-8-4V3a2 2 0 0 0-4 0v5l-8 4v2l8-2v6l-3 2v1l5-1 5 1v-1l-3-2v-6l8 2z';
 export const ship='M3 15l9 4 9-4-2 6H5zM6 14V8h12v6M10 8V4h4v4';
-export function shipMarks(total,shape='plane'){return Array.from({length:total??0},(_,i)=>{const x=36+i%36*26,y=326+Math.floor(i/36)*28;return shape==='square'?`<rect x="${x+4}" y="${y+7}" width="16" height="15" rx="1" fill="#ffc94d"/>`:`<path d="${ship}" transform="translate(${x},${y})" fill="none" stroke="#ffc94d" stroke-width="1.6" stroke-linejoin="round"/>`;}).join('');}
+export function shipMarks(total,shape='plane',columns=36){return Array.from({length:total??0},(_,i)=>{const x=36+i%columns*26,y=326+Math.floor(i/columns)*28;return shape==='square'?`<rect x="${x+4}" y="${y+7}" width="16" height="15" rx="1" fill="#24221f"/>`:`<path d="${ship}" transform="translate(${x},${y})" fill="none" stroke="#24221f" stroke-width="1.6" stroke-linejoin="round"/>`;}).join('');}
 export function signalMarks(total,shape='plane'){
- return Array.from({length:total??0},(_,i)=>{const x=36+i%18*24,y=38+Math.floor(i/18)*24;return shape==='plane'?`<path d="${plane}" transform="translate(${x},${y}) scale(.72)" fill="#8fb8ff"/>`:`<rect x="${x}" y="${y}" width="15" height="15" rx="1" fill="#8fb8ff"/>`;}).join('');
+ return Array.from({length:total??0},(_,i)=>{const x=36+i%18*24,y=38+Math.floor(i/18)*24;return shape==='plane'?`<path d="${plane}" transform="translate(${x},${y}) scale(.72)" fill="#0078BF"/>`:`<rect x="${x}" y="${y}" width="15" height="15" rx="1" fill="#0078BF"/>`;}).join('');
 }
 export function metricIcon(key){
  const mark=key==='ships_total'
