@@ -4,6 +4,7 @@
   const C=window.InvoiceCore, $=id=>document.getElementById(id);
   const canvas=$('canvas'), ctx=canvas.getContext('2d',{willReadFrequently:true});
   const gallery=window.InvoiceArtwork;
+  const speak=detail=>document.dispatchEvent(new CustomEvent('invoice:message',{detail}));
   const state={image:null,imageName:'',imageId:null,rotation:0,zoom:1,panX:0,panY:0,fit:'cover',layout:'full',background:'#e9e2d1',size:'phone',ratio:1080/2340,phone:[1080,2340],customRatio:9/19.5,mode:'photo',carrier:'',cardX:.5,cardY:.74,cardScale:.84,radius:16,title:'我的發票載具',overlay:'none',loading:false};
   let frame=0, loadToken=0, toastTimer, resultURLs=[], lastBarcodeBox, gesture=null, exportBusy=false;
   const STORAGE='invoice-gen.carrier.v1';
@@ -12,7 +13,7 @@
   let ratioStart=state.ratio, customCardScale=false;
   const picker=window.createInvoiceArtworkPicker({getImageId:()=>state.imageId,getOrientation:()=>state.ratio>1?'landscape':'portrait',begin:()=>{loadToken++;state.loading=true;syncExport();},load:art=>loadImage(art.src,art.name,art.id,art.color,false,art.keepTransform),error:message=>{state.loading=false;syncExport();toast(message);}});
   const requestRender=()=>{if(!frame)frame=requestAnimationFrame(()=>{frame=0;render();});};
-  function toast(message){$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').hidden=true;},4500);}
+  function toast(message){const dialog=$('export-dialog');(dialog.open?dialog:document.body).append($('toast'));$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').hidden=true;},2600);}
   function pressed(selector, attribute, value){document.querySelectorAll(selector).forEach(el=>{const active=el.dataset[attribute]===value;el.classList.toggle('active',active);el.setAttribute('aria-pressed',String(active));});}
   function outputSize(){
     if(state.size==='portrait'||state.size==='landscape')return C.printCard(state.size);
@@ -21,15 +22,14 @@
   function isPrintCard(){return state.size==='portrait'||state.size==='landscape';}
   function syncExport(){
     $('export').disabled=!C.valid(state.carrier)||!state.image||state.loading||exportBusy;
-    $('mobile-export').disabled=$('export').disabled;
-    $('export-status').textContent=state.loading?'正在讀取圖片…':!state.image?'請先在第四步選擇圖片，再儲存你的作品。':C.valid(state.carrier)?(isPrintCard()?'印刷版 JPG · 405 萬畫素 · 750 dpi · 儲存前檢查條碼':'PNG 清晰輸出 · 儲存前自動檢查成品條碼'):'填入正確格式的載具號碼，就可以儲存。';
+    $('export-status').textContent=state.loading?'正在讀取圖片…':!state.image?'請先選擇圖片。':C.valid(state.carrier)?(isPrintCard()?'印刷版 JPG · 405 萬畫素 · 750 dpi · 儲存前檢查條碼':'PNG 清晰輸出 · 儲存前自動檢查成品條碼'):'填入正確格式的載具號碼，就可以儲存。';
   }
   function validateCarrier(){
     const normalized=C.normalize($('carrier').value);
     state.carrier=normalized;
     if($('carrier').value!==normalized){const input=$('carrier'),position=input.selectionStart,delta=normalized.length-input.value.length;input.value=normalized;input.setSelectionRange(Math.max(0,position+delta),Math.max(0,position+delta));}
     const valid=C.valid(normalized), status=$('carrier-status');
-    status.className='field-status'+(valid?' success':normalized?' error':'');
+    status.className='sr-only';
     $('carrier').setAttribute('aria-invalid',String(Boolean(normalized&&!valid)));
     status.textContent=valid?'格式正確。請核對這是你已申請的載具號碼。':!normalized?'輸入「/」加 7 碼；也可以直接貼上後 7 碼。':!/^\/[0-9A-Z.+-]*$/.test(normalized)?'只接受大寫英文、數字，以及 . - +，請檢查字元。':`「/」後需要 7 碼，目前是 ${normalized.length-1} 碼。`;
     try{if($('remember').checked&&valid)localStorage.setItem(STORAGE,normalized);else localStorage.removeItem(STORAGE);}catch{if($('remember').checked){$('remember').checked=false;toast('瀏覽器無法儲存號碼，仍可正常製作圖片。');}}
@@ -57,21 +57,22 @@
     const isValid=C.valid(state.carrier);
     if(isValid){C.drawBarcode(context,state.carrier,box);context.fillStyle='#18251b';context.textAlign='center';context.textBaseline='middle';context.font=`${Math.round(unit*.046)}px ui-monospace, monospace`;context.fillText(state.carrier,card.x+unit/2,card.y+card.h*.85);}
     else{
-      context.fillStyle='#e6e8e0';
+      context.fillStyle='#e7e4dd';
       for(let i=0;i<35;i++){const x=box.x+(i/35)*box.w;context.fillRect(x,box.y,box.w*(i%3===0?.014:.007),box.h);}
-      context.fillStyle='#fff';context.fillRect(box.x,box.y+box.h*.25,box.w,box.h*.5);
-      context.fillStyle='#7b8472';context.textAlign='center';context.textBaseline='middle';context.font=`${Math.round(unit*.038)}px sans-serif`;context.fillText('示意圖・請輸入你的載具',card.x+unit/2,box.y+box.h*.5);
-      context.font=`${Math.round(unit*.035)}px sans-serif`;context.fillText('YOUR MOBILE BARCODE',card.x+unit/2,card.y+card.h*.86);
+
     }
     context.restore();return box;
   }
   function draw(context,w,h,options={}){context.clearRect(0,0,w,h);context.fillStyle=options.backup?'#fff':state.background;context.fillRect(0,0,w,h);if(!options.backup)drawPhoto(context,w,h);return drawCard(context,w,h,options);}
   function fitPreview(){
-    const stage=$('stage'), maxW=stage.clientWidth-62;
-    const maxH=matchMedia('(max-width:650px)').matches?430:Math.max(400,Math.min(530,innerHeight-290));
+    const stage=$('stage');
+    const inset=matchMedia('(max-width:650px)').matches?58:76;
+    const maxW=Math.max(1,stage.clientWidth-inset);
+    const wide=state.ratio>=1;
+    stage.classList.toggle('wide-art',wide);
+    const maxH=Math.max(1,stage.clientHeight-(wide?112:54));
     const width=Math.min(maxW,maxH*state.ratio),height=width/state.ratio;
     $('canvas-wrap').style.width=width+'px';$('canvas-wrap').style.height=height+'px';
-    stage.style.minHeight=(maxH+58)+'px';
   }
   function render(){
     const {width,height}=outputSize();
@@ -82,11 +83,11 @@
     fitPreview();
     $('dimensions').textContent=`${width} × ${height} px`;
     $('ratio-display').textContent=C.ratioText(state.ratio);
-    $('preview-label').textContent=C.valid(state.carrier)?'即時預覽':'示意預覽 · 尚未輸入載具';
     const card=C.cardRect(width,height,state),outline=$('card-outline');
     state.cardX=(card.x+card.w/2)/width;state.cardY=(card.y+card.h/2)/height;
     Object.assign(outline.style,{left:card.x/width*100+'%',top:card.y/height*100+'%',width:card.w/width*100+'%',height:card.h/height*100+'%'});
-    updateOverlay();updateEditorUI();renderGuides();
+    document.querySelectorAll('[data-swatch]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.swatch===state.background)));
+    updateOverlay();updateEditorUI();renderGuides();document.dispatchEvent(new Event('invoice:render'));
   }
   function updateOverlay(){
     const show=state.size==='phone'&&state.overlay!=='none';
@@ -177,7 +178,7 @@
       if(state.size==='original'&&!keepTransform)setSize('original');
       document.querySelectorAll('.gallery-item').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.image===id)));
       $('file-name').textContent=id?'':name;
-      photoWarning();requestRender();
+      speak('image');photoWarning();requestRender();
     }catch{if(token===loadToken)toast('無法讀取這張圖片。若是 HEIC／HEIF，請先轉成 JPG 或 PNG 再試一次。');}
     finally{if(temporary)URL.revokeObjectURL(source);if(token===loadToken){state.loading=false;syncExport();}}
   }
@@ -191,8 +192,8 @@
     $('gallery').replaceChildren();
     gallery.forEach(item=>{
       const button=document.createElement('button');button.className='gallery-item';button.dataset.image=item.id;button.setAttribute('aria-pressed',String(state.imageId===item.id));button.setAttribute('aria-label',item.name+(item.kind==='pattern-group'?'，再次點選切換圖案':item.kind==='generative'?'，再次點選換色':item.kind==='illustration'?' 插畫':' 圖樣'));
-      const img=document.createElement('img');img.src=item.thumbSrc||item.src;img.alt='';img.width=200;img.height=200;
-      const label=document.createElement('span');label.textContent=item.name+(item.kind==='generative'||item.kind==='pattern-group'?' ↻':'');
+      const img=document.createElement('img');img.draggable=false;img.src=item.thumbSrc||item.src;img.alt='';img.width=200;img.height=200;
+      const label=document.createElement('span');label.textContent=item.name;
       if(item.kind==='generative'){
         const crop=document.createElement('div');crop.className='artwork-thumb-crop';crop.append(img);button.append(crop,label);
       }else button.append(img,label);
@@ -303,7 +304,7 @@
       anchor:canvasPoint({x:(a.x+b.x)/2,y:(a.y+b.y)/2},rect),geometry:C.photoGeometry(width,height,state)};
   }
   function onPointerDown(event){
-    if(event.button!==0||event.target.closest('a'))return;
+    if(event.button!==0||event.target.closest('a,#pick-image'))return;
     const handle=event.target.closest('[data-handle]');
     if(state.mode==='photo'&&!state.image||state.mode==='ratio'&&!handle)return;
     if(pointers.size>=2)return;
@@ -392,15 +393,15 @@
     const extension=result.mimeType==='image/jpeg'?'jpg':'png';
     const name=result.backup?'invoice-barcode.png':`invoice-${isPrintCard()?'easycard':'wallpaper'}.${extension}`;
     const section=document.createElement('section');section.className='result-card';
-    const img=document.createElement('img');img.src=result.url;img.alt=result.backup?'純條碼備用卡':'合成圖片';
+    const img=document.createElement('img');img.draggable=false;img.src=result.url;img.alt=result.backup?'純條碼備用卡':'合成圖片';
     const title=document.createElement('h3');title.textContent=(result.backup?'純條碼備用卡':isPrintCard()?'悠遊卡印刷 JPG':'你的合成圖片')+` · ${result.width} × ${result.height}${!result.backup&&isPrintCard()?` · ${C.EASY_CARD.dpi} dpi`:''}`;
     const actions=document.createElement('div');actions.className='result-actions';
-    const download=document.createElement('a');download.href=result.url;download.download=name;download.textContent='下載 '+extension.toUpperCase();
-    const open=document.createElement('a');open.href=result.url;open.target='_blank';open.rel='noopener';open.textContent='開啟原圖';
+    const download=document.createElement('a');download.href=result.url;download.download=name;download.dataset.resultIcon='download';download.setAttribute('aria-label','下載 '+extension.toUpperCase());
+    const open=document.createElement('a');open.href=result.url;open.target='_blank';open.rel='noopener';open.dataset.resultIcon='open';open.setAttribute('aria-label','開啟原圖');
     actions.append(download,open);
     const file=new File([result.blob],name,{type:result.mimeType});
     if(navigator.canShare?.({files:[file]})){
-      const share=document.createElement('button');share.textContent='分享圖片';share.onclick=async()=>{try{await navigator.share({files:[file],title:'我的載具圖片'});}catch(error){if(error.name!=='AbortError')toast('目前無法分享，請改用下載或開啟原圖。');}};actions.append(share);
+      const share=document.createElement('button');share.dataset.resultIcon='share';share.setAttribute('aria-label','分享圖片');share.onclick=async()=>{try{await navigator.share({files:[file],title:'我的載具圖片'});}catch(error){if(error.name!=='AbortError')toast('目前無法分享，請改用下載或開啟原圖。');}};actions.append(share);
     }
     section.append(img,title,actions);
     if(!result.backup&&isPrintCard()){
@@ -415,20 +416,23 @@
     try{
       completed.push(await createImage(false));if($('backup').checked)completed.push(await createImage(true));
       resultURLs.forEach(url=>URL.revokeObjectURL(url));resultURLs=[];$('export-results').replaceChildren();completed.forEach(appendResult);
-      $('verified').textContent='✓ 已從輸出的圖片還原條碼，與輸入的載具號碼一致。';
+      $('verified').textContent='輸出條碼與輸入號碼一致';
+      speak('complete');
+      document.dispatchEvent(new Event('invoice:results'));
       $('export-dialog').showModal();
     }catch(error){completed.forEach(item=>URL.revokeObjectURL(item.url));toast(error.message||'圖片儲存失敗，請重新嘗試。');}
-    finally{exportBusy=false;document.querySelector('.workspace').inert=false;$('export').replaceChildren(document.createTextNode('儲存圖片 '));const arrow=document.createElement('span');arrow.textContent='↓';$('export').append(arrow);syncExport();}
+    finally{exportBusy=false;document.querySelector('.workspace').inert=false;$('export').textContent='儲存圖片';syncExport();if(!$('export-dialog').open)$('export').focus();}
   }
   function init(){
     buildGallery();initHandles();
     for(let i=0;i<24;i++)$('phone-overlay').querySelector('.app-icons').append(document.createElement('i'));
-    ['#e9e2d1','#e8d9d2','#dfe6d7','#dce4e2','#dce0e9','#f6f3eb','#d9c7b5'].forEach(color=>{const button=document.createElement('button');button.style.background=color;button.setAttribute('aria-label','底色 '+color);button.onclick=()=>{state.background=color;$('background').value=color;requestRender();};$('swatches').append(button);});
+    ['#e9e2d1','#e8d9d2','#dfe6d7','#dce4e2','#dce0e9','#f6f3eb','#d9c7b5'].forEach(color=>{const button=document.createElement('button');button.dataset.swatch=color;button.style.background=color;button.setAttribute('aria-label','底色 '+color);button.onclick=()=>{state.background=color;$('background').value=color;requestRender();};$('swatches').append(button);});
     document.querySelectorAll('[data-source]').forEach(button=>button.onclick=()=>{pressed('[data-source]','source',button.dataset.source);$('gallery-panel').hidden=button.dataset.source!=='gallery';$('upload-panel').hidden=button.dataset.source!=='upload';if(button.dataset.source==='gallery')window.prepareInvoiceArtworkGallery($('gallery'));});
     document.querySelectorAll('[data-size]').forEach(button=>button.onclick=()=>{setSize(button.dataset.size);if(button.dataset.size==='custom')setMode('ratio');});
     document.querySelectorAll('[data-mode]').forEach(button=>button.onclick=()=>setMode(button.dataset.mode));
     document.querySelectorAll('[data-position]').forEach(button=>button.onclick=()=>{const {width,height}=outputSize();moveCard(state.cardX*width,{top:0,center:height/2,bottom:height}[button.dataset.position]);expireGuides();});
     $('carrier').addEventListener('input',event=>{if(!event.isComposing)validateCarrier();});$('carrier').addEventListener('compositionend',validateCarrier);
+    $('carrier').addEventListener('blur',()=>{if(state.carrier)speak(C.valid(state.carrier)?'valid':'invalid');});
     $('remember').onchange=validateCarrier;
     $('forget').onclick=()=>{$('carrier').value='';$('remember').checked=false;resultURLs.forEach(url=>URL.revokeObjectURL(url));resultURLs=[];$('export-results').replaceChildren();validateCarrier();toast('已清除載具號碼與這台裝置上的記錄。');};
     $('file-input').onchange=event=>{upload(event.target.files[0]);event.target.value='';};
@@ -439,7 +443,7 @@
     ['ratio-w','ratio-h'].forEach(id=>{$(id).oninput=()=>{const w=Number($('ratio-w').value),h=Number($('ratio-h').value);if(w>0&&h>0)applyRatio(w/h);else $('size-status').textContent='寬與高都需要是大於 0 的數字。';};$(id).onchange=()=>syncRatioFields();});
     $('swap-ratio').onclick=()=>{applyRatio(1/state.ratio);syncRatioFields();};
     $('reset-ratio').onclick=()=>{applyRatio(ratioStart);syncRatioFields();};
-    $('layout').onchange=()=>{state.layout=$('layout').value;if(state.layout==='side'&&state.ratio<1.2){setSize('landscape');toast('左右分欄已套用橫式畫布，可在下一步調整比例。');}$('fit').disabled=state.layout==='contain';$('fit').value=state.layout==='contain'?'contain':state.fit;resetComposition();requestRender();};
+    $('layout').onchange=()=>{state.layout=$('layout').value;if(state.layout==='side'&&state.ratio<1.2){setSize('landscape');toast('左右分欄換成橫式啦！');}$('fit').disabled=state.layout==='contain';$('fit').value=state.layout==='contain'?'contain':state.fit;resetComposition();requestRender();};
     $('fit').onchange=()=>{state.fit=$('fit').value;state.zoom=Math.max(minZoom(),state.zoom);state.panX=0;state.panY=0;requestRender();};
     $('background').oninput=()=>{state.background=$('background').value;requestRender();};
     $('zoom').oninput=()=>setZoom(Number($('zoom').value)/100);
@@ -458,8 +462,9 @@
     $('canvas-wrap').addEventListener('wheel',onWheel,{passive:false});
     window.addEventListener('blur',cancelGesture);
     document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelGesture();});
-    $('export').onclick=exportImages;$('mobile-export').onclick=exportImages;$('close-dialog').onclick=()=>$('export-dialog').close();
+    $('export').onclick=exportImages;$('close-dialog').onclick=()=>$('export-dialog').close();
     $('export-dialog').addEventListener('click',event=>{if(event.target===$('export-dialog')){const r=$('export-dialog').getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)$('export-dialog').close();}});
+    $('export-dialog').addEventListener('close',()=>$('export').focus());
     new ResizeObserver(fitPreview).observe($('stage'));window.addEventListener('resize',fitPreview);
     try{const saved=localStorage.getItem(STORAGE);if(saved&&C.valid(saved)){$('carrier').value=saved;$('remember').checked=true;}}catch{/* Private mode can disable storage. */}
     validateCarrier();setSize('phone');updateEditorUI();
