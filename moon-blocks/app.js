@@ -11,6 +11,7 @@ guide.addEventListener('close', () => guideButton.focus());
 
 const enableButton = document.querySelector('#enable-motion');
 const castButton = document.querySelector('#cast');
+const switchButton = document.querySelector('#switch-input');
 const motionStatus = document.querySelector('#motion-status');
 const resultText = document.querySelector('#result');
 const streakText = document.querySelector('#streak');
@@ -31,6 +32,7 @@ const observed = [
 ];
 const observedTotal = observed.reduce((total, outcome) => total + outcome.count, 0);
 let inputMode = 'checking';
+let prefersButton = false;
 let probeTimer;
 let quietSince = null;
 let readyToToss = false;
@@ -44,7 +46,22 @@ function setInput(mode, message) {
   motionStatus.textContent = message;
   enableButton.hidden = mode !== 'permission';
   castButton.hidden = mode !== 'button';
+  switchButton.hidden = mode !== 'motion' && !prefersButton;
+  switchButton.textContent = prefersButton ? '改為甩動擲筊' : '改為點擊按鈕擲筊';
 }
+
+switchButton.addEventListener('click', () => {
+  clearTimeout(shakeSample?.timer);
+  shakeSample = undefined;
+  quietSince = null;
+  readyToToss = false;
+  prefersButton = !prefersButton;
+  if (prefersButton) {
+    useButton('默念後，請點擊擲筊');
+  } else {
+    setInput('motion', '默念後，輕甩手機擲筊');
+  }
+});
 
 function useButton(message = '無法取得動態感測，請點擊擲筊') {
   clearTimeout(probeTimer);
@@ -82,7 +99,7 @@ enableButton.addEventListener('click', async () => {
 });
 
 function onMotion({ rotationRate, acceleration }) {
-  if (!rotationRate || document.hidden) return;
+  if (prefersButton || !rotationRate || document.hidden) return;
   const rates = [rotationRate.alpha, rotationRate.beta, rotationRate.gamma];
   if (!rates.some(Number.isFinite)) return;
 
@@ -98,8 +115,8 @@ function onMotion({ rotationRate, acceleration }) {
 
   // A twist can trigger on its own, while a flick can combine rotation and acceleration.
   const impulse = Math.max(rotation / 100, Math.min(rotation / 54, linear / 3.2));
-  const movement = Math.max(rotation / 260, linear / 12);
-  const strength = Math.min(1, Math.max(0, (movement - 0.32) / 0.68)) ** 1.2;
+  const movement = Math.hypot(rotation / 280, linear / 14);
+  const strength = Math.min(1, movement) ** 1.65;
   if (shakeSample) {
     shakeSample.peak = Math.max(shakeSample.peak, strength);
     return;

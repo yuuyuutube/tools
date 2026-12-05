@@ -19,7 +19,7 @@ const createCupModel = (() => {
 
     void main() {
       vec3 view = uRotation * aPosition + uOrigin;
-      gl_Position = vec4(2.0 * view.xy / uSize, -view.z / 700.0, 1.0);
+      gl_Position = vec4(2.0 * view.xy / uSize, -view.z / 2000.0, 1.0);
       vNormal = uRotation * aNormal;
       vLocal = aPosition;
       vBack = step(-0.99, aNormal.z);
@@ -242,9 +242,13 @@ const createCupModel = (() => {
 
   return (context, width, height) => {
     const paintGpu = makeGpuRenderer();
-    return poses => {
-      const placements = poses.map((pose, index) => placement(pose, index, width, height));
-      if (!paintGpu?.(context, placements, width, height)) paintCanvas(context, placements, width, height);
+    return (poses, headroom = 0) => {
+      const renderHeight = height + headroom;
+      const placements = poses.map((pose, index) => placement({ ...pose, y: pose.y + headroom }, index, width, renderHeight));
+      context.save();
+      context.translate(0, -headroom);
+      if (!paintGpu?.(context, placements, width, renderHeight)) paintCanvas(context, placements, width, renderHeight);
+      context.restore();
     };
   };
 })();

@@ -50,13 +50,15 @@ body {
   padding: 0 var(--edge-x) var(--edge-y);
 }
 
-.stage { min-width: 0; }
+.stage { min-width: 0; position: relative; aspect-ratio: 640 / 560; }
 
 .stage canvas {
+  position: absolute;
+  bottom: 0;
+  pointer-events: none;
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 640 / 560;
+  height: 100%;
 }
 
 .panel {
@@ -253,3 +255,21 @@ body[data-input="motion"] .motion-status::before {
 .guide dl { margin: 18px 0 0; }
 .guide dt { margin-top: 13px; padding-top: 11px; border-top: 1px solid var(--faint); color: var(--gold-hi); }
 .guide dd { margin: 4px 0 0; color: var(--mute); font-size: 0.89rem; }
+
+.input-switch {
+  justify-self: start;
+  min-height: 44px;
+  margin-top: -8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--mute);
+  font: inherit;
+  font-size: 0.78rem;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.input-switch:hover,
+.input-switch:focus-visible { color: var(--gold-hi); }

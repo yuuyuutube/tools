@@ -3,6 +3,7 @@ const cupStage = (() => {
   const context = canvas.getContext('2d');
   const width = 640;
   const height = 560;
+  const stage = canvas.parentElement;
   const turn = Math.PI * 2;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -12,6 +13,7 @@ const cupStage = (() => {
   const grip = { x: 320, y: 309, angle: -0.32, lift: 47, support: 0, upright: 0 };
   const held = [{ ...grip, roll: 0 }, { ...grip, roll: Math.PI }];
   let cups = held;
+  let headroom = 0;
   let goldBurst;
   let goldFrame;
   let emberSprite;
@@ -62,8 +64,9 @@ const cupStage = (() => {
   }
 
   function draw(poses = cups, now = performance.now()) {
-    context.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
-    context.clearRect(0, 0, width, height);
+    const verticalScale = canvas.height / (height + headroom);
+    context.setTransform(canvas.width / width, 0, 0, verticalScale, 0, headroom * verticalScale);
+    context.clearRect(0, -headroom, width, height + headroom);
     drawTable();
 
     if (poses === held) drawShadow(held[0]);
@@ -78,7 +81,7 @@ const cupStage = (() => {
         [1, 'rgba(255, 143, 44, 0)'],
       ]);
     }
-    paintCups(poses);
+    paintCups(poses, headroom);
     if (goldBurst?.embers.length) drawGoldEmbers((now - goldBurst.start) / 1000);
   }
 
@@ -152,13 +155,18 @@ const cupStage = (() => {
   }
 
   function resize() {
+    const rect = stage.getBoundingClientRect();
     const scale = Math.min(devicePixelRatio || 1, 2);
-    canvas.width = Math.max(1, Math.round(canvas.clientWidth * scale));
-    canvas.height = Math.max(1, Math.round(canvas.clientHeight * scale));
+    const extra = Math.max(0, rect.top);
+    headroom = extra * width / Math.max(1, rect.width);
+    canvas.style.height = `${rect.height + extra}px`;
+    canvas.width = Math.max(1, Math.round(rect.width * scale));
+    canvas.height = Math.max(1, Math.round((rect.height + extra) * scale));
     draw();
   }
 
-  new ResizeObserver(resize).observe(canvas);
+  new ResizeObserver(resize).observe(stage);
+  window.addEventListener('resize', resize);
   resize();
 
   function landingPoses(faces, strength, standingIndex) {
@@ -221,14 +229,13 @@ const cupStage = (() => {
       return Promise.resolve();
     }
 
+    resize();
     const gatherDuration = cups === held ? 0 : 190;
-    const flightDuration = 290 + 510 * strength;
-    const reboundDuration = 95 + 230 * strength;
+    const flightDuration = 290 + 810 * strength;
+    const reboundDuration = 95 + 610 * strength;
     const duration = flightDuration + reboundDuration;
     const spread = 6 + 66 * strength;
-    const height = 25 + 135 * strength;
-    const spin = strength >= 0.65 ? 2 * turn : turn;
-    const fullFlips = Math.round(3 * strength);
+    const throwHeight = 12 + 128 * strength + (headroom + 330) * strength ** 4;
     const start = performance.now();
     return new Promise(resolve => {
       function frame(now) {
@@ -244,8 +251,7 @@ const cupStage = (() => {
         const flight = Math.min(tossTime / flightDuration, 1);
         const bounce = Math.max(0, (tossTime - flightDuration) / reboundDuration);
         const arc = 4 * flight * (1 - flight);
-        const rebound = Math.sin(Math.PI * bounce) * (1 - 0.4 * bounce);
-        const rock = Math.sin(turn * bounce) * (1 - bounce) * (0.12 + 0.24 * strength);
+        const rock = Math.sin(3 * turn * bounce) * (1 - bounce) * (0.08 + 0.27 * strength);
 
         const poses = held.map((cup, index) => {
           const end = landed[index];
@@ -253,16 +259,27 @@ const cupStage = (() => {
           const dx = end.x - cup.x;
           const dy = end.y - cup.y;
           const travel = Math.hypot(dx, dy);
-          const apex = Math.min(height + index * 17, Math.min(cup.y - cup.lift, end.y) - 106);
+          const apex = throwHeight + index * 12 * strength;
           const rotation = Math.max(0, (flight - 0.09) / 0.91);
-          const roll = cup.roll + (end.roll - cup.roll + direction * fullFlips * turn) * rotation;
-          const release = 13 * Math.sin(Math.PI * Math.min(1, flight / 0.24));
-          const bounceHeight = end.upright ? 2 + 4 * strength : 3 + 35 * strength;
+          const roll = cup.roll + (end.roll - cup.roll) * rotation;
+          const tumble = direction * strength * turn * Math.sin(Math.PI * rotation) * (1.3 + 1.4 * strength);
+          const release = (4 + 9 * strength) * Math.sin(Math.PI * Math.min(1, flight / 0.24));
+          const bounceHeight = end.upright ? 2 + 16 * strength : 3 + 74 * strength ** 2;
+          let rebound = 0;
+          let start = 0;
+          for (const [length, amplitude] of [[0.46, 1], [0.27, 0.44], [0.17, 0.18], [0.10, 0.07]]) {
+            const hop = (bounce - start) / length;
+            if (hop >= 0 && hop <= 1) {
+              rebound = 4 * hop * (1 - hop) * amplitude ** (2.7 - 1.7 * strength);
+              break;
+            }
+            start += length;
+          }
           return {
             x: cup.x + dx * flight + dx / travel * spread * arc,
             y: cup.y + dy * flight,
-            angle: cup.angle + (end.angle - cup.angle + direction * spin) * flight + direction * rock,
-            roll: roll + direction * rock * 0.45,
+            angle: cup.angle + (end.angle - cup.angle) * flight + direction * (arc * strength * turn + rock),
+            roll: roll + tumble + direction * rock * 0.45,
             lift: cup.lift * (1 - flight) + arc * apex + rebound * bounceHeight - direction * release,
             support: Math.min(1, flight * 3),
             upright: end.upright * flight ** 5,
