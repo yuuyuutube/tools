@@ -222,13 +222,13 @@ const cupStage = (() => {
     }
 
     const gatherDuration = cups === held ? 0 : 190;
-    const flightDuration = 450 + 335 * strength;
-    const reboundDuration = 150 + 125 * strength;
+    const flightDuration = 290 + 510 * strength;
+    const reboundDuration = 95 + 230 * strength;
     const duration = flightDuration + reboundDuration;
-    const spread = 23 + 46 * strength;
-    const height = 75 + 80 * strength;
+    const spread = 6 + 66 * strength;
+    const height = 25 + 135 * strength;
     const spin = strength >= 0.65 ? 2 * turn : turn;
-    const fullFlips = 1 + Math.round(2 * strength);
+    const fullFlips = Math.round(3 * strength);
     const start = performance.now();
     return new Promise(resolve => {
       function frame(now) {
@@ -257,7 +257,7 @@ const cupStage = (() => {
           const rotation = Math.max(0, (flight - 0.09) / 0.91);
           const roll = cup.roll + (end.roll - cup.roll + direction * fullFlips * turn) * rotation;
           const release = 13 * Math.sin(Math.PI * Math.min(1, flight / 0.24));
-          const bounceHeight = end.upright ? 2 + 4 * strength : 7 + 21 * strength;
+          const bounceHeight = end.upright ? 2 + 4 * strength : 3 + 35 * strength;
           return {
             x: cup.x + dx * flight + dx / travel * spread * arc,
             y: cup.y + dy * flight,

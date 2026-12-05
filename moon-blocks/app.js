@@ -18,7 +18,7 @@ const announcement = document.querySelector('#announcement');
 
 const motionAPI = window.DeviceMotionEvent;
 const probeDuration = 1800;
-const restDuration = 230;
+const restDuration = 150;
 const sampleDuration = 85;
 const standingOdds = 100_000; // Simulation setting, no universal measured rate is available.
 const uint32Range = 2 ** 32;
@@ -97,8 +97,9 @@ function onMotion({ rotationRate, acceleration }) {
   const linear = acceleration ? Math.hypot(...[acceleration.x, acceleration.y, acceleration.z].filter(Number.isFinite)) : 0;
 
   // A twist can trigger on its own, while a flick can combine rotation and acceleration.
-  const impulse = Math.max(rotation / 145, Math.min(rotation / 78, linear / 5));
-  const strength = Math.min(1, (impulse - 1 + 0.25 * Math.min(linear / 12, 1)) / 1.55);
+  const impulse = Math.max(rotation / 100, Math.min(rotation / 54, linear / 3.2));
+  const movement = Math.max(rotation / 260, linear / 12);
+  const strength = Math.min(1, Math.max(0, (movement - 0.32) / 0.68)) ** 1.2;
   if (shakeSample) {
     shakeSample.peak = Math.max(shakeSample.peak, strength);
     return;
