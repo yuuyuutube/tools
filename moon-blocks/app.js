@@ -61,6 +61,11 @@ function calibratedStrength(score) {
   return 1;
 }
 
+function tossForScore(score) {
+  const t = Math.min(1, Math.max(0, (score - launchScore) / (clearScreenScore - launchScore)));
+  return toss(calibratedStrength(score), t * t * (3 - 2 * t));
+}
+
 function finishMeasurement(cancelled = false) {
   if (!measurement) return;
   const { timer, peak, output } = measurement;
@@ -198,9 +203,7 @@ function onMotion({ rotationRate, acceleration }) {
   const timer = setTimeout(() => {
     const { peak } = shakeSample;
     shakeSample = undefined;
-    const score = peak * 100;
-    const t = Math.min(1, Math.max(0, (score - launchScore) / (clearScreenScore - launchScore)));
-    void toss(calibratedStrength(score), t * t * (3 - 2 * t));
+    void tossForScore(peak * 100);
   }, sampleDuration);
   shakeSample = { peak: strength, timer };
 }
@@ -215,7 +218,9 @@ document.addEventListener('visibilitychange', () => {
 });
 
 castButton.addEventListener('click', () => {
-  if (inputMode === 'button') void toss();
+  if (inputMode !== 'button' || casting) return;
+  // Bias clicks toward gentler throws while allowing the occasional off-screen toss.
+  void tossForScore(70 + 430 * Math.random() ** 2);
 });
 
 function randomBelow(limit) {
@@ -247,7 +252,7 @@ function drawOutcome() {
   }
 }
 
-async function toss(strength = 0.45, exitHeight = 0) {
+async function toss(strength, exitHeight) {
   if (casting || guide.open || meter.open) return;
   casting = true;
   readyToToss = false;
