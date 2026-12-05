@@ -12,6 +12,10 @@ guide.addEventListener('close', () => guideButton.focus());
 const enableButton = document.querySelector('#enable-motion');
 const castButton = document.querySelector('#cast');
 const switchButton = document.querySelector('#switch-input');
+const meterButton = document.querySelector('#open-meter');
+const meter = document.querySelector('#motion-meter');
+const meterStatus = document.querySelector('#meter-status');
+const meterTests = [...meter.querySelectorAll('.meter-tests button')];
 const motionStatus = document.querySelector('#motion-status');
 const resultText = document.querySelector('#result');
 const streakText = document.querySelector('#streak');
@@ -39,6 +43,41 @@ let readyToToss = false;
 let shakeSample;
 let casting = false;
 let streak = 0;
+let measurement;
+const launchScore = 180;
+const clearScreenScore = 210;
+
+function finishMeasurement(cancelled = false) {
+  if (!measurement) return;
+  const { timer, peak, output } = measurement;
+  clearTimeout(timer);
+  measurement = undefined;
+  meterTests.forEach(button => { button.disabled = false; });
+  if (!cancelled) {
+    output.textContent = peak ? `${Math.round(peak.score)} 分｜${Math.round(peak.rotation)}°/秒｜${peak.linear.toFixed(1)} m/s²` : '未收到感測資料';
+    meterStatus.textContent = output.textContent;
+  }
+}
+
+meterButton.addEventListener('click', () => {
+  clearTimeout(shakeSample?.timer);
+  shakeSample = undefined;
+  quietSince = null;
+  readyToToss = false;
+  meterStatus.textContent = `飛出畫面的效果從 ${launchScore} 分開始，${clearScreenScore} 分會完全飛出。`;
+  meter.showModal();
+});
+meter.addEventListener('close', () => {
+  finishMeasurement(true);
+  meterButton.focus();
+});
+for (const button of meterTests) {
+  button.addEventListener('click', () => {
+    meterTests.forEach(test => { test.disabled = true; });
+    meterStatus.textContent = `正在測量${button.textContent}，請甩一次手機。`;
+    measurement = { output: button.nextElementSibling, timer: setTimeout(finishMeasurement, 2500) };
+  });
+}
 
 function setInput(mode, message) {
   inputMode = mode;
@@ -47,6 +86,7 @@ function setInput(mode, message) {
   enableButton.hidden = mode !== 'permission';
   castButton.hidden = mode !== 'button';
   switchButton.hidden = mode !== 'motion' && !prefersButton;
+  meterButton.hidden = mode !== 'motion';
   switchButton.textContent = prefersButton ? '改為甩動擲筊' : '改為點擊按鈕擲筊';
 }
 
@@ -112,11 +152,18 @@ function onMotion({ rotationRate, acceleration }) {
   const now = performance.now();
   const rotation = Math.hypot(...rates.filter(Number.isFinite));
   const linear = acceleration ? Math.hypot(...[acceleration.x, acceleration.y, acceleration.z].filter(Number.isFinite)) : 0;
+  const movement = Math.hypot(rotation / 280, linear / 14);
+  if (meter.open) {
+    const score = movement * 100;
+    if (measurement && (!measurement.peak || score > measurement.peak.score)) {
+      measurement.peak = { score, rotation, linear };
+    }
+    return;
+  }
 
   // A twist can trigger on its own, while a flick can combine rotation and acceleration.
   const impulse = Math.max(rotation / 100, Math.min(rotation / 54, linear / 3.2));
-  const movement = Math.hypot(rotation / 280, linear / 14);
-  const strength = Math.min(1, movement) ** 1.65;
+  const strength = movement;
   if (shakeSample) {
     shakeSample.peak = Math.max(shakeSample.peak, strength);
     return;
@@ -137,12 +184,14 @@ function onMotion({ rotationRate, acceleration }) {
   const timer = setTimeout(() => {
     const { peak } = shakeSample;
     shakeSample = undefined;
-    void toss(peak);
+    const t = Math.min(1, Math.max(0, (peak * 100 - launchScore) / (clearScreenScore - launchScore)));
+    void toss(Math.min(1, peak / 1.8) ** 1.3, t * t * (3 - 2 * t));
   }, sampleDuration);
   shakeSample = { peak: strength, timer };
 }
 
 document.addEventListener('visibilitychange', () => {
+  if (document.hidden) finishMeasurement(true);
   clearTimeout(shakeSample?.timer);
   shakeSample = undefined;
   quietSince = null;
@@ -183,8 +232,8 @@ function drawOutcome() {
   }
 }
 
-async function toss(strength = 0.45) {
-  if (casting || guide.open) return;
+async function toss(strength = 0.45, exitHeight = 0) {
+  if (casting || guide.open || meter.open) return;
   casting = true;
   readyToToss = false;
   quietSince = null;
@@ -195,7 +244,7 @@ async function toss(strength = 0.45) {
   resultText.classList.remove('standing');
 
   const { name, description, holy, faces, standingIndex } = drawOutcome();
-  await cupStage.toss(faces, strength, standingIndex);
+  await cupStage.toss(faces, strength, standingIndex, exitHeight);
 
   const standing = standingIndex >= 0;
   if (!standing) streak = holy ? streak + 1 : 0;

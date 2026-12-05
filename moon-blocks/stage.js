@@ -219,7 +219,7 @@ const cupStage = (() => {
     });
   }
 
-  function toss(faces, strength, standingIndex = -1) {
+  function toss(faces, strength, standingIndex = -1, exitHeight = 0) {
     cancelAnimationFrame(goldFrame);
     goldBurst = undefined;
     const landed = landingPoses(faces, strength, standingIndex);
@@ -235,7 +235,7 @@ const cupStage = (() => {
     const reboundDuration = 95 + 610 * strength;
     const duration = flightDuration + reboundDuration;
     const spread = 6 + 66 * strength;
-    const throwHeight = 12 + 128 * strength + (headroom + 330) * strength ** 4;
+    const throwHeight = 12 + 128 * strength + (headroom + 330) * exitHeight;
     const start = performance.now();
     return new Promise(resolve => {
       function frame(now) {

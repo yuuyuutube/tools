@@ -52,6 +52,7 @@
         <button id="enable-motion" class="primary" type="button" aria-describedby="motion-status" hidden>啟用動態感測</button>
         <button id="cast" class="primary" type="button" aria-describedby="motion-status" hidden>擲筊</button>
         <button id="switch-input" class="input-switch" type="button" hidden>改為點擊按鈕擲筊</button>
+        <button id="open-meter" class="input-switch" type="button" aria-haspopup="dialog" hidden>測試甩動力道</button>
       </div>
 
       <dl class="readout">
@@ -67,5 +68,18 @@
       <p id="announcement" class="sr-only" role="status" aria-atomic="true"></p>
     </section>
   </main>
+  <dialog class="guide" id="motion-meter" aria-labelledby="meter-title">
+    <header>
+      <h2 id="meter-title">甩動力道檢測</h2>
+      <form method="dialog"><button type="submit" autofocus>關閉</button></form>
+    </header>
+    <p>選一種力道，並在 2.5 秒內甩一次。分數越高，代表旋轉和加速越明顯。</p>
+    <div class="meter-tests">
+      <button type="button">小小力</button><output>—</output>
+      <button type="button">中等</button><output>—</output>
+      <button type="button">超大力</button><output>—</output>
+    </div>
+    <p id="meter-status" role="status"></p>
+  </dialog>
 </body>
 </html>

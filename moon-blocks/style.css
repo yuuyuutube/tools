@@ -273,3 +273,12 @@ body[data-input="motion"] .motion-status::before {
 
 .input-switch:hover,
 .input-switch:focus-visible { color: var(--gold-hi); }
+
+.meter-tests {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  align-items: center;
+  gap: 10px;
+}
+.meter-tests output,
+#motion-meter p { font-size: 0.85rem; color: var(--mute); }
