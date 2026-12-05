@@ -4,12 +4,13 @@ import { bindWahInput } from './input.js';
 import { WahSpectrum } from './spectrum.js';
 import { bindWahMouthKey } from './keyboard.js';
 import { bindWahFocus } from './focus.js';
-import { showSoundGate } from '../sound-gate.js';
+import { bindOtamaColor, prefersLabSound, rememberLabSound } from '../paper-ui.js';
+import { otamaLines, bindOtamaTips, blockArtworkDragging } from '../copy.js';
 import { noteLabelSystem, appendNoteTicks, appendNoteLabels } from '../note-labels.js';
 
 const wahElement = id => document.getElementById(id);
 let wahPosition = positionAt(440, 'inverse'), mouthOpening = 0, neckHeld = false, sustained = false;
-let manuallyMuted = false, enabling = null, soundRevision = 0, pendingSound = false, wHeld = false, wahFocused = false;
+let manuallyMuted = !prefersLabSound(), enabling = null, soundRevision = 0, pendingSound = false, wHeld = false, wahFocused = false;
 const spectrum = new WahSpectrum({ svg: wahElement('wah-spectrum'), trace: wahElement('spectrum-trace'), fundamental: wahElement('fundamental'), empty: wahElement('spectrum-empty'), getAnalyser: () => synth.analyser });
 function soundControls(error = '') {
   const enabled = synth.enabled;
@@ -86,8 +87,9 @@ function stopWah() {
 }
 const mouthKey = bindWahMouthKey({ isDialogOpen: () => wahElement('wah-help-dialog').open, onChange(held) { wHeld = held; renderMouth(held ? 1 : 0); } });
 wahElement('wah-sound').addEventListener('click', () => {
-  if (synth.enabled && !pendingSound) { manuallyMuted = true; stopWah(); return; }
+  if (synth.enabled && !pendingSound) { manuallyMuted = true; rememberLabSound(false); stopWah(); return; }
   manuallyMuted = false;
+  rememberLabSound(true);
   // A fresh user click may retry a stalled first-touch AudioContext.resume.
   const task = enableWahSound(); enabling = task;
   void task.finally(() => { if (enabling === task) enabling = null; });
@@ -98,8 +100,8 @@ wahElement('wah-sustain').addEventListener('click', () => {
   if (sustained) { manuallyMuted = false; void requestWahVoice(); }
   else if (!neckHeld) synth.stop();
 });
-wahElement('wah-info').addEventListener('click', () => { stopWah(); wahElement('wah-help-dialog').showModal(); });
 wahElement('wah-help-close').addEventListener('click', () => wahElement('wah-help-dialog').close());
+wahElement('wah-help-dialog').addEventListener('close', () => wahElement('wah-info').focus({ preventScroll: true }));
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape') stopWah();
 });
@@ -119,12 +121,11 @@ if (wahNoteSystem) {
 }
 wahResize(); renderWahPosition(wahPosition); renderMouth(0); renderSustain(); soundControls();
 if (new URLSearchParams(window.location.search).get('mode') === 'play') wahFocus.enter();
-// Entry choice: "on" starts audio inside the gate's click; "off" keeps the neck
-// silent until the sound button (or sustain) is pressed.
-showSoundGate(on => {
-  manuallyMuted = !on;
-  if (on && !synth.enabled) {
-    const task = enableWahSound(); enabling = task;
-    void task.finally(() => { if (enabling === task) enabling = null; });
-  }
+const wahModelInfo = wahElement('wah-model-info');
+(wahModelInfo || wahElement('wah-info')).addEventListener('click', () => {
+  stopWah();
+  wahElement('wah-help-dialog').showModal();
 });
+bindOtamaTips(wahElement('wah-info'), document.querySelector('.wah-instrument'), otamaLines.wah);
+blockArtworkDragging();
+bindOtamaColor();

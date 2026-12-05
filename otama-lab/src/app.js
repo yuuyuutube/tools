@@ -3,7 +3,8 @@ import { Synth } from './audio.js';
 import { bindInstrument } from './instrument.js';
 import { PitchPlot } from './visualization.js';
 import { bindFocusMode } from './focus.js';
-import { showSoundGate } from './sound-gate.js';
+import { bindOtamaColor, prefersLabSound, rememberLabSound, bindPaperChoice, bindPaperDialog } from './paper-ui.js';
+import { otamaLines, bindOtamaTips, blockArtworkDragging } from './copy.js';
 import { noteLabelSystem, appendNoteTicks, appendNoteLabels } from './note-labels.js';
 const $ = id => document.getElementById(id);
 // An already cached pre-range HTML page can load the newest static bundle.
@@ -35,6 +36,8 @@ let focused = false, instrumentHeld = false, audioEnableTask = null, focusMutedB
 const plots = [new PitchPlot($('frequency-plot'), 'frequency', range), new PitchPlot($('pitch-plot'), 'pitch', range)];
 function soundButton(label, enabled, { pending = false, error = false } = {}) {
   $('sound-label').textContent = label;
+  $('sound').setAttribute('aria-label', label);
+  $('sound').title = label;
   for (const id of ['sound', 'focus-sound']) {
     const button = $(id);
     button.setAttribute('aria-pressed', String(enabled));
@@ -152,6 +155,7 @@ function ensureSound() {
 function toggleSound() {
   const enable = !synth.enabled;
   focusMutedByUser = !enable;
+  rememberLabSound(enable);
   audioEnableTask = null;
   instrument.stop();
   void setSoundEnabled(enable);
@@ -160,8 +164,8 @@ for (const id of ['sound', 'focus-sound']) $(id).addEventListener('click', toggl
 const focus = bindFocusMode({
   button: $('focus-mode'), strip: $('strip'),
   onEnter({ activateAudio }) {
-    instrument.stop(); focused = true; focusMutedByUser = false;
-    if (activateAudio) void ensureSound();
+    instrument.stop(); focused = true; focusMutedByUser = !prefersLabSound();
+    if (activateAudio && !focusMutedByUser) void ensureSound();
   },
   onExit() { instrument.stop(); focused = false; render(); },
 });
@@ -172,7 +176,7 @@ function emergencyStop() {
   soundButton('開啟聲音', false); audioStatus();
 }
 $('stop').addEventListener('click', emergencyStop);
-document.addEventListener('keydown', e => { if (e.key === 'Escape') emergencyStop(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) emergencyStop(); });
 window.addEventListener('blur', emergencyStop);
 window.addEventListener('pagehide', emergencyStop);
 document.addEventListener('visibilitychange', () => { if (document.hidden) emergencyStop(); });
@@ -183,9 +187,20 @@ changeModel();
 if (new URLSearchParams(window.location.search).get('mode') === 'play') {
   focus.enter({ activateAudio: false });
 }
-// Entry choice: "on" starts audio inside the gate's click; "off" also keeps
-// focus mode from auto-enabling sound on the first neck press.
-showSoundGate(on => {
-  focusMutedByUser = !on;
-  if (on && !synth.enabled) { audioEnableTask = null; void setSoundEnabled(true); }
-});
+for (const id of ['range', 'model']) bindPaperChoice($(id));
+const measurements = $('measurements-dialog');
+if (measurements) {
+  const pages = $('measurement-pages');
+  const home = pages.parentElement;
+  const narrow = window.matchMedia('(max-width: 720px)');
+  const placePages = () => {
+    if (!narrow.matches && measurements.open) measurements.close();
+    (narrow.matches ? $('measurement-sheet') : home).append(pages);
+  };
+  bindPaperDialog($('measurements-open'), measurements, $('measurements-close'));
+  narrow.addEventListener('change', placePages);
+  placePages();
+}
+bindOtamaTips($('play-info'), document.querySelector('.instrument-stage'), otamaLines.virtual);
+blockArtworkDragging();
+bindOtamaColor();

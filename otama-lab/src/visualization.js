@@ -30,21 +30,21 @@ export class PitchPlot {
     this.value = f => kind === 'frequency' ? f : semitonesFrom(f, this.range.base);
     this.grid = el('g', { 'aria-hidden': 'true' });
     this.octaves = el('g', { 'aria-hidden': 'true' });
-    this.curve = el('path', { fill: 'none', stroke: kind === 'frequency' ? '#c8f16e' : '#7edcd2', 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
-    this.cross = el('line', { y1: 30, y2: 195, stroke: '#ff997e', 'stroke-dasharray': '4 5' });
-    this.horizontal = el('line', { x1: 58, x2: this.width - 20, stroke: '#ff997e', 'stroke-opacity': .35, 'stroke-dasharray': '3 5' });
-    this.reference = el('circle', { r: 5, fill: '#0d1d1f', stroke: '#a3b8ae', 'stroke-width': 2 });
-    this.dot = el('circle', { r: 6, fill: '#ff997e', stroke: '#0d1d1f', 'stroke-width': 2 });
-    svg.append(el('rect', { x: 58, y: 30, width: this.width - 78, height: 165, rx: 6, fill: '#0d1d1f' }), this.grid, this.octaves, this.curve, this.cross, this.horizontal, this.reference, this.dot);
-    const textStyle = { fill: '#a3b8ae', 'font-size': 12, 'font-family': 'system-ui, sans-serif' };
+    this.curve = el('path', { fill: 'none', stroke: kind === 'frequency' ? 'var(--blue, #0078BF)' : 'var(--blue, #0078BF)', 'stroke-width': 3, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+    this.cross = el('line', { y1: 30, y2: 195, stroke: 'var(--pink, #FF48B0)', 'stroke-dasharray': '4 5' });
+    this.horizontal = el('line', { x1: 58, x2: this.width - 20, stroke: 'var(--pink, #FF48B0)', 'stroke-opacity': .35, 'stroke-dasharray': '3 5' });
+    this.reference = el('circle', { r: 5, fill: 'var(--card, #f7f4ee)', stroke: 'var(--mute, #6b6760)', 'stroke-width': 2 });
+    this.dot = el('circle', { r: 6, fill: 'var(--pink, #FF48B0)', stroke: 'var(--card, #f7f4ee)', 'stroke-width': 2 });
+    svg.append(el('rect', { x: 58, y: 30, width: this.width - 78, height: 165, rx: 2, fill: 'var(--card, #f7f4ee)' }), this.grid, this.octaves, this.curve, this.cross, this.horizontal, this.reference, this.dot);
+    const textStyle = { fill: 'var(--mute, #6b6760)', 'font-size': 12, 'font-family': 'system-ui, sans-serif' };
     const ticks = kind === 'frequency' ? Array.from({ length: maxHz / 250 + 1 }, (_, i) => i * 250) : rangeMarkers(this.range).map(marker => marker.semitones);
     for (const value of ticks) {
       const y = this.Y(value);
-      this.grid.append(el('line', { x1: 58, x2: this.width - 20, y1: y, y2: y, stroke: '#30494a' }), el('text', { ...textStyle, x: 47, y: y + 4, 'text-anchor': 'end' }, value));
+      this.grid.append(el('line', { x1: 58, x2: this.width - 20, y1: y, y2: y, stroke: 'var(--line, #d8d4ca)' }), el('text', { ...textStyle, x: 47, y: y + 4, 'text-anchor': 'end' }, value));
     }
     for (let i = 0; i <= 4; i++) {
       const x = this.X(i / 4);
-      this.grid.append(el('line', { x1: x, x2: x, y1: 30, y2: 195, stroke: '#30494a', 'stroke-opacity': .6 }), el('text', { ...textStyle, x, y: 217, 'text-anchor': 'middle' }, `${i * 25}%`));
+      this.grid.append(el('line', { x1: x, x2: x, y1: 30, y2: 195, stroke: 'var(--line, #d8d4ca)', 'stroke-opacity': .6 }), el('text', { ...textStyle, x, y: 217, 'text-anchor': 'middle' }, `${i * 25}%`));
     }
     this.grid.append(el('text', { ...textStyle, x: 58, y: 14 }, kind === 'frequency' ? '頻率（Hz）' : `半音數（相對 ${this.range.lowNote}）`), el('text', { ...textStyle, x: (this.width + 38) / 2, y: 242, 'text-anchor': 'middle' }, '琴頸位置（%）'));
   }
@@ -61,7 +61,7 @@ export class PitchPlot {
     markers.forEach(({ frequency, note }, i) => {
       const x = this.X(positionAt(frequency, model, this.range)), y = this.Y(this.value(frequency));
       const last = i === markers.length - 1;
-      this.octaves.append(el('line', { x1: x, x2: x, y1: y, y2: 195, stroke: '#79948a', 'stroke-dasharray': '2 5', 'stroke-opacity': .45 }), el('text', { x: x + (last ? -7 : 7), y: y - 8, fill: '#a3b8ae', 'font-size': 11, 'text-anchor': last ? 'end' : 'start' }, note));
+      this.octaves.append(el('line', { x1: x, x2: x, y1: y, y2: 195, stroke: 'var(--mute, #6b6760)', 'stroke-dasharray': '2 5', 'stroke-opacity': .45 }), el('text', { x: x + (last ? -7 : 7), y: y - 8, fill: 'var(--mute, #6b6760)', 'font-size': 11, 'text-anchor': last ? 'end' : 'start' }, note));
     });
   }
   update(position, frequency, reference) {
@@ -77,6 +77,6 @@ export class PitchPlot {
     this.svg.dataset.frequency = frequency;
     this.svg.dataset.value = this.value(frequency);
     // Accessible dynamic summary is updated without a live region at drag rate.
-    this.svg.querySelector('desc').textContent = `Simulation。琴頸位置 ${(position * 100).toFixed(1)}%，${this.kind === 'frequency' ? `${frequency.toFixed(2)} Hz，絕對頻率` : `${semitonesFrom(frequency, this.range.base).toFixed(2)} 半音，相對 ${this.range.lowNote}`}。空心圓是比較基準，珊瑚色圓點是目前位置。`;
+    this.svg.querySelector('desc').textContent = `Simulation。琴頸位置 ${(position * 100).toFixed(1)}%，${this.kind === 'frequency' ? `${frequency.toFixed(2)} Hz，絕對頻率` : `${semitonesFrom(frequency, this.range.base).toFixed(2)} 半音，相對 ${this.range.lowNote}`}。空心圓是比較基準，粉紅圓點是目前位置。`;
   }
 }

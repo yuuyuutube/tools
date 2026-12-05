@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0c1719">
+  <meta name="theme-color" content="#e8e4dc">
   <meta name="description" content="用麥克風即時觀察 Otamatone 的音高、音名、cents、滑音與顫音。音訊只在裝置上分析。">
-  <title>OTAMA LAB — 真琴分析</title>
+  <title>真琴分析｜OTAMA LAB</title>
   <link rel="canonical" href="https://yuuyuutube.github.io/tools/otama-lab/live.html">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="zh_TW">
@@ -19,11 +19,11 @@
   <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg">
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png">
-  <link rel="stylesheet" href="./src/styles.css?v=ce9b06c1c037">
-  <link rel="stylesheet" href="./src/live/styles.css?v=420003da0921">
-  <script defer src="./live.bundle.js?v=ba5c2253513d"></script>
+  <link rel="stylesheet" href="./src/styles.css?v=a475a087b478">
+  <link rel="stylesheet" href="./src/live/styles.css?v=eb717f6fde59">
+  <script defer src="./live.bundle.js?v=8782c127e2cf"></script>
 </head>
-<body>
+<body class="paper-ui live-ui">
 <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
   <symbol id="live-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-4 0h8"/></symbol>
   <symbol id="live-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
@@ -44,25 +44,25 @@
 </defs></svg>
 <a class="skip" href="#microphone">跳至麥克風控制</a>
 <main class="page live-page">
-  <header class="masthead"><a href="./" class="wordmark">OTAMA<span>LAB</span></a><h1>真琴分析</h1><a class="btn lab-link" href="./" aria-label="返回虛擬演奏" title="返回虛擬演奏"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#live-back"/></svg><span>虛擬演奏</span></a><a class="btn wah-link" href="./wah.html" aria-label="Wah Lab：捏嘴巴改變音色" title="Wah Lab：捏嘴巴改變音色"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="13" rx="9" ry="8"/><path d="M8 10v1m8-1v1m-8 4q4 5 8 0Z"/></svg><span>Wah Lab</span></a><button class="btn live-sound" id="live-sound" type="button" aria-pressed="true" aria-label="關閉重播聲音" title="關閉重播聲音"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="live-sound-icon" href="#live-volume"/></svg></button></header>
+  <header class="masthead"><h1 class="sr-only">真琴分析</h1><nav class="lab-nav" aria-label="Otama Lab 工具"><a class="btn" href="./index.html" aria-label="虛擬演奏" title="虛擬演奏"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9"/><ellipse cx="12" cy="16" rx="7" ry="5"/><path d="M9 15v1m6-1v1m-6 2h6"/></svg></a><a class="btn" href="./live.html" aria-label="真琴分析" title="真琴分析" aria-current="page"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3m-4 0h8"/></svg></a><a class="btn" href="./wah.html" aria-label="嘴巴音色" title="嘴巴音色"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="13" rx="9" ry="8"/><path d="M8 10v1m8-1v1m-8 4q4 5 8 0Z"/></svg></a></nav><button id="live-info" class="btn icon-button quiet-button" type="button" aria-label="麥克風提示" title="麥克風提示"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1"/></svg></button><button class="btn live-sound" id="live-sound" type="button" aria-pressed="false" aria-label="開啟重播聲音" title="開啟重播聲音"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="live-sound-icon" href="#live-muted"/></svg></button></header>
   <div class="live-layout">
     <section class="card live-readout" aria-labelledby="live-title">
-      <h2 id="live-title">麥克風音高</h2>
-      <div id="live-face" class="face" aria-hidden="true"><div class="eye left"></div><div class="eye right"></div><div class="mouth"></div></div>
+      <h2 class="sr-only" id="live-title">麥克風音高</h2>
+      <div class="live-face-stage"><div id="live-face" class="face" aria-hidden="true"><div class="eye left"></div><div class="eye right"></div><div class="mouth"></div></div><p class="otama-tip" role="status" hidden></p></div>
       <div class="readouts"><div><div class="section-label">頻率</div><div class="value"><span id="live-hz">—</span><span class="value-unit">Hz</span></div></div><div><div class="section-label">最近音符</div><div class="value" id="live-note">—</div></div></div>
       <div class="tuner"><span aria-hidden="true">♭</span><div class="tuner-track" aria-hidden="true"><i class="tuner-center"></i><i id="live-needle" hidden></i></div><span aria-hidden="true">♯</span><output id="live-cents">— cents</output></div>
       <dl class="live-quality"><div><dt>訊號品質</dt><dd id="live-confidence">—</dd></div><div><dt>音高穩定度</dt><dd id="live-stability">—</dd></div></dl>
       <button class="btn primary mic-control" id="microphone" type="button" aria-pressed="false" aria-describedby="mic-status"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use id="mic-icon" href="#live-mic"/></svg><span id="mic-label">開啟麥克風</span></button>
-      <p id="mic-status" class="mic-status" role="status">開啟後，靠近麥克風演奏單音。</p>
+      <p id="mic-status" class="mic-status" role="status">麥克風已關閉</p>
       <div class="level-row"><label for="input-level">輸入音量</label><meter id="input-level" min="0" max="1" value="0"></meter></div>
       <p id="pitch-announcement" class="sr-only" role="status" aria-atomic="true"></p>
     </section>
     <section class="card timeline-card" aria-labelledby="timeline-title">
-      <div class="section-top"><div><h2 id="timeline-title">音高軌跡</h2><p class="timeline-window">最近 12 秒 · 半音等距</p></div><div class="timeline-actions"><button id="timeline-focus" class="btn clear-history" type="button" aria-label="音高軌跡專注模式" aria-pressed="false" title="音高軌跡專注模式"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#live-focus"/></svg></button><button id="clear-history" class="btn clear-history" type="button" aria-label="清除音高軌跡" title="清除音高軌跡"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#live-clear"/></svg></button></div></div>
+      <div class="section-top"><div><h2 id="timeline-title">音高軌跡</h2></div><div class="timeline-actions"><button id="timeline-focus" class="btn clear-history" type="button" aria-label="音高軌跡專注模式" aria-pressed="false" title="音高軌跡專注模式"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#live-focus"/></svg></button><button id="clear-history" class="btn clear-history" type="button" aria-label="清除音高軌跡" title="清除音高軌跡"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#live-clear"/></svg></button></div></div>
       <aside id="mini-otama" class="mini-otama" role="img" aria-label="虛擬琴頸音高對照，Simulation，G3–D6，高音靠近頭部" hidden>
         <div class="mini-neck"><div class="mini-range" aria-hidden="true"><span>G3</span><span>D6</span></div><div class="rail" aria-hidden="true"><div class="strip"><div id="mini-finger" class="finger" hidden></div></div></div></div>
         <div id="mini-face" class="face" aria-hidden="true"><div class="eye left"></div><div class="eye right"></div><div class="mouth"></div></div>
-        <span class="mini-caption" aria-hidden="true" title="反比靈感映射，非 DX 實測位置">Simulation</span>
+        <span hidden class="mini-caption" aria-hidden="true" title="反比靈感映射，非 DX 實測位置">Simulation</span>
       </aside>
       <div class="timeline-wrap"><svg id="timeline" class="timeline" role="img" aria-label="最近 12 秒的麥克風音高軌跡"></svg><p id="timeline-empty" class="timeline-empty">等待麥克風音高</p></div>
       <p id="focus-live-status" class="sr-only focus-live-status" role="status"></p>
@@ -76,7 +76,7 @@
         <button id="timeline-exit" class="btn focus-exit" type="button" aria-label="離開軌跡專注模式" title="離開軌跡專注模式（Esc）"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#live-close"/></svg></button>
       </div>
       <p id="import-status" class="import-status" role="status"></p>
-      <p class="timeline-caption">滑音會連成斜線，顫音會形成波浪。未偵測到音高時斷線，音高範圍自動縮放。</p>
+
     </section>
   </div>
   <footer><details class="simulation-info"><summary>分析方式與限制</summary><p>音訊只在此裝置即時分析，不錄音、不上傳。錄製僅保存音高軌跡，最長 60 秒。新版匯出的原始 PNG 與 JSON 可匯入，用合成音重播音高、滑音與停頓，不是原始錄音。沒有附帶資料的完整 PNG／JPEG 軌跡圖會嘗試辨識綠色曲線，標示為圖片辨識近似重播；若刻度不清楚，會暫以 G3–D6 或每行 12 秒估計。圖片經截圖或平台轉存後可能遺失演奏資料，建議另存 JSON。使用 YIN 單音基頻估計（60–2000 Hz），不限制在虛擬琴的音域，也不吸附標準音。十二平均律，A4 = 440 Hz。</p><p>訊號品質表示週期性估計，並非準確率；穩定度依最近 0.6 秒的音高變化判斷。背景噪音、和弦與過強的泛音可能造成誤判。左側虛擬琴頸以 G3–D6 的反比靈感映射對照音高（Simulation），不是 DX 實測按壓位置。此頁尚不儲存 DX 位置量測資料。</p></details></footer>
@@ -84,10 +84,10 @@
 </main>
 <dialog id="recording-preview" class="recording-preview" aria-labelledby="recording-title" aria-describedby="recording-duration recording-status">
   <div class="preview-header"><div><h2 id="recording-title">錄製結果</h2><p id="recording-duration"></p></div><button id="recording-close" class="btn" type="button" aria-label="關閉錄製結果" title="關閉錄製結果" autofocus><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#live-close"/></svg></button></div>
-  <div class="preview-image-wrap"><div class="recording-sheet"><img id="recording-image" class="recording-image" alt="音高軌跡" hidden><svg id="replay-cursor" class="replay-cursor" aria-hidden="true" hidden><line/></svg></div></div>
-  <div class="replay-controls"><div class="replay-top"><button id="recording-play" class="btn" type="button" aria-label="合成音重播" aria-pressed="false" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#live-play"/></svg><span>播放</span></button><output id="replay-time" aria-live="off" aria-label="重播進度">0.0 / 0.0 s</output><output id="replay-note" aria-live="off" aria-label="重播音高">—</output></div><input id="recording-seek" type="range" min="0" max="1" step="1" value="0" aria-label="重播位置" disabled><p>合成音重播</p></div>
+  <div class="preview-image-wrap"><div class="recording-sheet"><img id="recording-image" class="recording-image" alt="音高軌跡" draggable="false" hidden><svg id="replay-cursor" class="replay-cursor" aria-hidden="true" hidden><line/></svg></div></div>
+  <div class="replay-controls"><div class="replay-top"><button id="replay-sound" class="btn icon-button quiet-button" type="button" aria-pressed="false" aria-label="開啟重播聲音" title="開啟重播聲音"><svg class="icon" aria-hidden="true"><use id="replay-sound-icon" href="#live-muted"/></svg></button><button id="recording-play" class="btn" type="button" aria-label="合成音重播" aria-pressed="false" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#live-play"/></svg><span>播放</span></button><output id="replay-time" aria-live="off" aria-label="重播進度">0.0 / 0.0 s</output><output id="replay-note" aria-live="off" aria-label="重播音高">—</output></div><input id="recording-seek" type="range" min="0" max="1" step="1" value="0" aria-label="重播位置" disabled></div>
   <p id="recording-status" class="preview-status" role="status"></p>
-  <div class="preview-actions"><a id="recording-download" class="btn primary" aria-disabled="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#live-download"/></svg>下載 PNG</a><a id="recording-json" class="btn" aria-disabled="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#live-download"/></svg>JSON</a><button id="recording-share" class="btn" type="button" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#live-share"/></svg>分享</button><button id="recording-discard" class="btn discard-button" type="button">捨棄這段</button></div>
+  <div class="preview-actions"><a id="recording-download" class="btn primary" aria-disabled="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#live-download"/></svg>下載 PNG</a><a id="recording-json" class="btn json-download" aria-label="下載 JSON" title="下載 JSON" aria-disabled="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v5h4m-9 5h6m-6 4h6"/></svg></a><button id="recording-share" class="btn" type="button" aria-label="分享" title="分享" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#live-share"/></svg><span>分享</span></button><button id="recording-discard" class="btn discard-button" type="button" aria-label="捨棄這段" title="捨棄這段"><svg class="icon" aria-hidden="true"><use href="#live-clear"/></svg></button></div>
 </dialog>
 </body>
 </html>

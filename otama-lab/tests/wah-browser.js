@@ -35,12 +35,14 @@ wahRun.addEventListener('click', async () => {
     check('no automatic audio context, fake trace or microphone on load', contexts.size === 0 && $('spectrum-trace').getAttribute('d') === '' && !$('spectrum-empty').hidden);
     check('original cream face, SVG controls and explicit Simulation remain', win.getComputedStyle($('wah-face')).backgroundColor === 'rgb(255, 247, 231)' && !!$('wah-sound').querySelector('svg use') && doc.body.textContent.includes('Approximate Wah Simulation'));
     check('page has no horizontal or vertical scrollbars', doc.documentElement.scrollWidth === doc.documentElement.clientWidth && doc.documentElement.scrollHeight === doc.documentElement.clientHeight);
-    check('header title and 44px SVG targets fit even the narrow viewport', win.getComputedStyle(doc.querySelector('.wah-title h1')).display !== 'none' && Array.from(doc.querySelectorAll('.wah-header .icon-button')).every(button => { const r = button.getBoundingClientRect(); return r.width >= 44 && r.height >= 44 && r.left >= 0 && r.right <= doc.documentElement.clientWidth + 1; }));
+    check('header uses a hidden title and 44px SVG targets', doc.querySelector('.wah-title h1').classList.contains('sr-only') && Array.from(doc.querySelectorAll('.wah-header .icon-button')).every(button => { const r = button.getBoundingClientRect(); return r.width >= 44 && r.height >= 44 && r.left >= 0 && r.right <= doc.documentElement.clientWidth + 1; }));
     check('neck and mouth prevent scrolling and text selection', win.getComputedStyle($('wah-neck')).touchAction === 'none' && win.getComputedStyle($('wah-mouth')).touchAction === 'none' && win.getComputedStyle(doc.querySelector('.wah-page')).userSelect === 'none');
     check('readout, slider, sustain and spectrum fit in the viewport', ['wah-readout', 'wah-mouth-field', 'wah-spectrum-panel'].every(name => { const r = doc.querySelector('.' + name).getBoundingClientRect(); return r.left >= 0 && r.right <= doc.documentElement.clientWidth + 1 && r.bottom <= doc.documentElement.clientHeight + 1; }) && $('wah-sustain').getBoundingClientRect().bottom <= doc.documentElement.clientHeight);
     const initialFace = faceAt(); pointer($('wah-mouth'), 'pointerdown', 2, initialFace); pointer(win, 'pointermove', 2, { ...initialFace, clientY: initialFace.clientY + 70 });
     check('mouth alone opens without starting any audio', $('mouth-percent').textContent === '100%' && contexts.size === 0);
     pointer(win, 'pointerup', 2, initialFace); check('mouth springs closed on release', $('mouth-percent').textContent === '0%');
+    $('wah-sound').click();
+    await wahUntil(() => $('wah-sound').getAttribute('aria-pressed') === 'true', 'explicit sound enable');
     const frequency = 440 * 2 ** (37 / 1200), at = neckAt(frequency);
     pointer($('wah-neck'), 'pointerdown', 11, at); await wahUntil(isPlaying, 'first gesture audio');
     await wahUntil(() => measure().pitch !== null && $('spectrum-trace').getAttribute('d').length > 500, 'native audio graph warmup'); await wahPause(120);
@@ -81,7 +83,7 @@ wahRun.addEventListener('click', async () => {
     $('wah-sound').click(); pointer($('wah-neck'), 'pointerdown', 61, neckAt(440)); await wahPause(100);
     check('manual mute stays muted during further neck gestures', !isPlaying() && $('wah-sound').getAttribute('aria-pressed') === 'false'); pointer(win, 'pointerup', 61);
     $('wah-sustain').click(); await wahUntil(isPlaying, 'explicit sustain unmutes');
-    $('wah-info').click(); check('opening help stops audio and sustain', $('wah-help-dialog').open && !isPlaying() && $('wah-sustain').getAttribute('aria-pressed') === 'false'); $('wah-help-close').click();
+    $('wah-info').click(); $('wah-model-info').click(); check('opening help stops audio and sustain', $('wah-help-dialog').open && !isPlaying() && $('wah-sustain').getAttribute('aria-pressed') === 'false'); $('wah-help-close').click();
     $('wah-sustain').click(); await wahUntil(isPlaying, 'background setup');
     Object.defineProperty(doc, 'hidden', { configurable: true, value: true }); doc.dispatchEvent(new win.Event('visibilitychange')); delete doc.hidden;
     check('background transition mutes and clears held state', !isPlaying() && $('wah-sound').getAttribute('aria-pressed') === 'false' && $('wah-sustain').getAttribute('aria-pressed') === 'false');

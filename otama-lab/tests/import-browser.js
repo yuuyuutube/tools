@@ -31,6 +31,7 @@ run.addEventListener('click', async () => {
     const json = await (await fetch($('recording-json').href)).text();
     check('JSON download is a versioned portable pitch-only document', JSON.parse(json).format === 'otama-lab.pitch' && !json.includes('audio'));
     const img = await createImageBitmap(exported); check('PNG remains a valid ordinary image at original dimensions', img.width === 1440 && img.height === 312); img.close();
+    if ($('replay-sound').getAttribute('aria-pressed') === 'false') $('replay-sound').click();
     $('recording-play').click(); await until(() => $('recording-play').getAttribute('aria-pressed') === 'true' && parseFloat($('recording-seek').value) > 160, 'native replay starts');
     const samples = new Float32Array(4096); analyser.getFloatTimeDomainData(samples); const pitch = detectPitchYin(samples, contexts.at(-1).sampleRate);
     check('native synthesized audio reproduces a nonstandard pitch within 5 cents', pitch.frequencyHz && Math.abs(1200 * Math.log2(pitch.frequencyHz / 445.123)) < 5);

@@ -125,7 +125,7 @@ document.querySelector('#run').addEventListener('click', async () => {
   strip.setPointerCapture = capture; strip.hasPointerCapture = has;
   $('pos').setPointerCapture = rangeCapture;
   check('decorative copy has been removed', !doc.querySelector('.hero, .rail-caption, .character-caption, .footer-sign, .eyebrow'));
-  check('all action icons are SVG', [...doc.querySelectorAll('button')].every(button => button.querySelector('.icon use')));
+  check('all action icons are SVG', [...doc.querySelectorAll('button:not([role=radio])')].every(button => button.querySelector('svg.icon')));
   check('favicon and OG image configured', !!doc.querySelector('link[rel="icon"][type="image/svg+xml"]') && doc.querySelector('meta[property="og:image"]').content.endsWith('/assets/og.png'));
 
   key('keydown', 'Home'); key('keyup', 'Home'); key('keydown', 'ArrowUp', true); key('keyup', 'ArrowUp', true);
@@ -137,7 +137,9 @@ document.querySelector('#run').addEventListener('click', async () => {
   const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
   const mode = $('focus-mode');
   mode.click(); await pause(120);
-  check('focus mode enters and enables audio from its gesture', doc.documentElement.classList.contains('focus-mode') && $('sound').getAttribute('aria-pressed') === 'true');
+  check('focus mode enters with sound off after emergency stop', doc.documentElement.classList.contains('focus-mode') && $('sound').getAttribute('aria-pressed') === 'false');
+  $('focus-sound').click(); await pause(120);
+  check('focus sound enables audio from its own gesture', doc.documentElement.classList.contains('focus-mode') && $('sound').getAttribute('aria-pressed') === 'true');
   check('focus mode URL can be bookmarked', new URL(win.location.href).searchParams.get('mode') === 'play');
   check('focus mode hides graphs, readouts and labels', ['.visualization', '.readouts', '.tickmarks', '.experiment', 'footer'].every(selector => win.getComputedStyle(doc.querySelector(selector)).display === 'none'));
   check('focus mode keeps sound and exit controls visible', [...doc.querySelectorAll('button')].filter(button => button.getClientRects().length).length === 2 && mode.getClientRects().length > 0 && $('focus-sound').getClientRects().length > 0);
@@ -194,9 +196,10 @@ document.querySelector('#run').addEventListener('click', async () => {
   check('direct link preserves other URL parameters and anchor', new URL(directWin.location.href).searchParams.get('keep') === 'test' && directWin.location.hash === '#strip');
   const directRect = directDoc.getElementById('track').getBoundingClientRect();
   const directPointer = (target, type, y) => target.dispatchEvent(new directWin.PointerEvent(type, { pointerType: 'touch', pointerId: 200, button: 0, buttons: type === 'pointerup' ? 0 : 1, isPrimary: true, clientX: directRect.left + 5, clientY: y, bubbles: true, cancelable: true }));
+  directDoc.getElementById('focus-sound').click(); await pause(80);
   directPointer(directStrip, 'pointerdown', directRect.top);
   await pause(150);
-  check('first hold in the direct link enables and plays audio', directSound.getAttribute('aria-pressed') === 'true' && directDoc.getElementById('face').classList.contains('playing'));
+  check('after enabling sound, a direct-link hold plays audio', directSound.getAttribute('aria-pressed') === 'true' && directDoc.getElementById('face').classList.contains('playing'));
   directPointer(directWin, 'pointermove', directRect.bottom);
   check('direct link glides down to the high endpoint', directStrip.getAttribute('aria-valuenow') === '100.00');
   directPointer(directWin, 'pointerup', directRect.bottom); await pause(80);

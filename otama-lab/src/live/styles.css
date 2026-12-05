@@ -16,7 +16,7 @@
 .compact-level i{display:block;width:100%;height:100%;background:var(--lime);transform:scaleX(0);transform-origin:left}
 .compact-level[data-clipped=true] i{background:var(--coral)}
 .recording-preview{color:var(--txt);background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:0;width:min(920px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:hidden;-webkit-user-select:none;user-select:none}
-.recording-preview[open]{display:flex;flex-direction:column}.recording-preview::backdrop{background:#061011d9}
+.recording-preview[open]{display:flex;flex-direction:column}.recording-preview::backdrop{background:rgba(36,34,31,.42)}
 .preview-header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px 20px;flex-shrink:0}.preview-header p{font:12px ui-monospace,monospace;color:var(--muted);margin:6px 0 0}
 .preview-header .btn{width:44px;padding:10px}.preview-image-wrap{overflow:auto;min-height:0;padding:0 18px;overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom}
 .recording-image{display:block;width:100%;height:auto;border-radius:6px}.recording-image[hidden]{display:none}
@@ -60,7 +60,7 @@ html.live-focus{overflow:hidden;overscroll-behavior:none}.live-focus body{positi
   .live-focus.mini-otama-open .mini-otama{display:flex;flex-direction:column;align-items:center;justify-content:center;grid-column:1;grid-row:1/-1;min-height:0;align-self:stretch;pointer-events:none;--mini-neck-height:clamp(60px,calc(var(--live-focus-height,100dvh) - 180px),260px)}
   .mini-neck{display:flex;align-items:center;gap:9px}
   .mini-range{height:calc(var(--mini-neck-height) - 32px);display:flex;flex-direction:column;justify-content:space-between;color:var(--muted);font:10px ui-monospace,monospace}
-  .mini-otama .rail{height:var(--mini-neck-height);width:62px;border-width:6px;border-radius:32px;cursor:default;box-shadow:inset 3px 0 6px #afbaaf}
+  .mini-otama .rail{height:var(--mini-neck-height);width:62px;border-width:6px;border-radius:32px;cursor:default;box-shadow:inset 3px 0 6px var(--otama-neck-shadow, #afbaaf)}
   .mini-otama .strip{inset:10px 8px}.mini-otama .finger{width:46px;height:18px;border-width:2px;box-shadow:none}
   .mini-otama .face{margin:0 auto -8px;transform:rotate(-5deg) scale(.78);flex-shrink:0}
   .mini-caption{font:9px ui-monospace,monospace;color:var(--muted);margin-top:3px}
@@ -68,3 +68,53 @@ html.live-focus{overflow:hidden;overscroll-behavior:none}.live-focus body{positi
   .mini-otama[data-limit=low] .finger,.mini-otama[data-limit=high] .finger{background:var(--coral)}
 }
 .live-sound{width:44px;padding:10px}.live-sound[aria-pressed=false]{color:var(--muted)}
+
+.live-ui .live-page {
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100dvh; padding-bottom: max(8px, env(safe-area-inset-bottom));
+}
+.live-ui .live-layout { min-height: 0; gap: 18px; }
+.live-ui .live-readout { min-height: 0; }
+
+.live-ui .mic-control[data-state=listening] { background: var(--ink); color: var(--paper); }
+.live-face-stage {
+  position: relative; display: grid; place-items: center; min-height: 170px; margin-bottom: 12px;
+  background: radial-gradient(circle at 50% 46%, var(--paper), transparent 63%), var(--card);
+}
+.live-ui .live-face-stage .face { margin: 0; }
+.live-face-stage .otama-tip { bottom: 5px; }
+.live-ui .timeline-card { padding: 18px; min-height: 0; }
+.live-ui .timeline-wrap { min-height: 0; margin: 0 0 8px; }
+.live-ui .timeline { height: 100%; }
+.live-ui .capture-controls { padding: 6px 0 0; }
+.live-ui .live-page footer { padding: 0; }
+.live-ui footer .simulation-info[open] {
+  max-height: min(32dvh, 230px); padding: 0 10px 8px; overflow: auto; background: var(--paper);
+}
+.live-ui .live-focus-status { min-height: 0; }
+.live-focus .live-ui .live-page { display: block; height: var(--live-focus-height, 100dvh); padding: 0; }
+.live-focus .live-ui .timeline-card { background: transparent; box-shadow: none; padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+.live-focus .live-ui .timeline-wrap { margin: 0; }
+.live-focus .live-ui .masthead { display: none; }
+.live-ui .recording-preview { max-height: calc(100dvh - max(24px, env(safe-area-inset-top) + env(safe-area-inset-bottom))); }
+.live-ui .recording-image { border-radius: 0; }
+.live-ui #recording-seek { min-height: 44px; }
+@media (max-width: 650px) {
+  .live-ui .live-layout { grid-template-rows: auto minmax(0, 1fr); gap: 12px; }
+  .live-ui .live-readout { grid-template-columns: 83px minmax(0, 1fr); padding: 12px 14px; }
+  .live-face-stage { grid-column: 1; grid-row: 1 / 3; min-height: 95px; margin: 0; }
+  .live-ui .live-face-stage .face { position: absolute; }
+  .live-ui .live-readout .readouts { grid-row: 1; padding-top: 0; }
+  .live-ui .live-readout .tuner { grid-row: 2; }
+  .live-face-stage .otama-tip { left: 0; bottom: -30px; transform: none; max-width: 245px; }
+  .live-face-stage .otama-tip::before { left: 20px; }
+  .live-ui .live-quality { grid-row: 3; margin: 10px 0; padding-top: 10px; gap: 6px; }
+  .live-ui .mic-control { grid-row: 4; }
+  .live-ui .mic-status { grid-row: 5; margin-top: 6px; min-height: 18px; }
+  .live-ui .level-row { grid-row: 6; }
+  .live-ui .timeline-card { padding: 10px 12px; }
+}
+@media (max-height: 530px) {
+  html:not(.live-focus) .live-ui .live-layout { overflow: auto; grid-auto-rows: min-content; }
+  html:not(.live-focus) .live-ui .timeline-card { min-height: 235px; }
+}

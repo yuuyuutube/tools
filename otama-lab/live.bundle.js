@@ -1059,57 +1059,191 @@ function bindMiniOtama({ button, panel, finger, face, onResize, media = window.m
   };
 }
 
-// src/sound-gate.js
-// Entry sound choice, shared by every page: two round speaker buttons (off / on),
-// the same gesture as stamp-tour's gate. The click is a real user gesture, so
-// onChoose may start Web Audio synchronously. Sound is the point of this lab,
-// so "on" is the recommended choice: marked, and focused first.
-const SOUND_GATE_ICONS = {
-  off: '<path d="M11 5 6 9H3v6h3l5 4V5Zm5 4 6 6m0-6-6 6"/>',
-  on: '<path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',
-};
-function showSoundGate(onChoose) {
-  const gate = document.createElement('div');
-  gate.className = 'sound-gate';
-  gate.setAttribute('role', 'dialog');
-  gate.setAttribute('aria-modal', 'true');
-  gate.setAttribute('aria-labelledby', 'sound-gate-title');
-  gate.setAttribute('aria-describedby', 'sound-gate-note');
-  gate.innerHTML = `<div class="sound-gate-panel"><h2 id="sound-gate-title" class="sound-gate-title">請開啟聲音</h2><p id="sound-gate-note" class="sound-gate-note">滑音、音高與音色都要用耳朵聽，<br>開啟聲音才能完整體驗。</p><div class="sound-gate-choices">${['off', 'on'].map(value => {
-    const label = value === 'on' ? '開啟聲音（建議）' : '保持靜音';
-    return `<button type="button" data-sound="${value}" aria-label="${label}" title="${label}"><span class="sound-gate-disc"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${SOUND_GATE_ICONS[value]}</svg></span><span class="sound-gate-caption">${value === 'on' ? '開啟聲音' : '靜音'}</span></button>`;
-  }).join('')}</div></div>`;
-  const previousFocus = document.activeElement;
-  // Keep focus, taps and screen readers inside the gate until a choice is made.
-  const covered = [...document.body.children].map(element => [element, element.inert]);
-  for (const [element] of covered) element.inert = true;
-  document.body.append(gate);
-  void gate.offsetWidth; // Commit the hidden state so the entrance transitions.
-  gate.classList.add('in');
-  const buttons = [...gate.querySelectorAll('button')];
-  buttons[1].focus({ preventScroll: true });
-  let chosen = false;
-  function choose(button) {
-    if (chosen) return;
-    chosen = true;
-    const on = button.dataset.sound === 'on';
-    button.classList.add('picked');
-    for (const [element, inert] of covered) element.inert = inert;
-    gate.classList.add('out');
-    if (previousFocus?.isConnected && previousFocus !== document.body) previousFocus.focus({ preventScroll: true });
-    onChoose(on);
-    setTimeout(() => gate.remove(), 420);
+// src/paper-ui.js
+const soundPreferenceKey = 'otama-lab-sound';
+
+function prefersLabSound() {
+  try { return localStorage.getItem(soundPreferenceKey) === 'on'; }
+  catch { return false; }
+}
+
+function rememberLabSound(on) {
+  try { localStorage.setItem(soundPreferenceKey, on ? 'on' : 'off'); }
+  catch { /* 私密瀏覽或本機檔案仍可使用當次設定。 */ }
+}
+
+function bindPaperDialog(trigger, dialog, close) {
+  trigger.setAttribute('aria-haspopup', 'dialog');
+  trigger.setAttribute('aria-controls', dialog.id);
+  trigger.addEventListener('click', () => dialog.showModal());
+  close?.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('close', () => trigger.focus({ preventScroll: true }));
+  dialog.addEventListener('click', event => {
+    if (event.target !== dialog) return;
+    const box = dialog.getBoundingClientRect();
+    if (event.clientX < box.left || event.clientX > box.right ||
+        event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+  });
+}
+
+// 用原來的選項與 change 事件，保留模型、網址和舊快取頁面的相容性。
+function bindPaperChoice(select) {
+  if (!select.hidden) return;
+  const label = select.labels[0];
+  const trigger = document.createElement('button');
+  const value = document.createElement('span');
+  const dialog = document.createElement('dialog');
+  const title = document.createElement('h2');
+  const group = document.createElement('div');
+  trigger.type = 'button';
+  trigger.className = 'btn choice-trigger';
+  trigger.id = `choose-${select.id}`;
+  trigger.append(value);
+  trigger.insertAdjacentHTML('beforeend', '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>');
+  label.htmlFor = trigger.id;
+  label.id = `${trigger.id}-label`;
+  value.id = `${trigger.id}-value`;
+  trigger.setAttribute('aria-labelledby', `${label.id} ${value.id}`);
+  dialog.id = `${trigger.id}-dialog`;
+  dialog.className = 'choice-sheet';
+  title.id = `${dialog.id}-title`;
+  title.textContent = label.textContent;
+  dialog.setAttribute('aria-labelledby', title.id);
+  group.setAttribute('role', 'radiogroup');
+  group.setAttribute('aria-labelledby', title.id);
+  dialog.append(title, group);
+  select.after(trigger, dialog);
+
+  const options = Array.from(select.options, option => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'choice-option';
+    button.setAttribute('role', 'radio');
+    button.textContent = option.textContent;
+    button.addEventListener('click', () => {
+      select.value = option.value;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+      dialog.close();
+    });
+    group.append(button);
+    return button;
+  });
+  function sync() {
+    value.textContent = select.selectedOptions[0].textContent;
+    options.forEach((button, index) => {
+      const checked = index === select.selectedIndex;
+      button.setAttribute('aria-checked', String(checked));
+      button.tabIndex = checked ? 0 : -1;
+    });
   }
-  gate.addEventListener('click', event => { const button = event.target.closest('button'); if (button) choose(button); });
-  // Page shortcuts (Esc stop, W mouth, Space play) must not fire behind the gate.
-  for (const type of ['keydown', 'keyup']) gate.addEventListener(type, event => {
-    event.stopPropagation();
-    if (type !== 'keydown' || chosen) return;
-    if (event.key === 'Escape') { event.preventDefault(); choose(buttons[0]); }
-    else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+  bindPaperDialog(trigger, dialog);
+  trigger.addEventListener('click', () => options[select.selectedIndex].focus());
+  dialog.addEventListener('keydown', event => {
+    const current = options.indexOf(document.activeElement);
+    if (event.key === 'Tab' && current >= 0) {
       event.preventDefault();
-      buttons[event.key === 'ArrowLeft' ? 0 : 1].focus();
+      return;
     }
+    if ((event.key === 'Enter' || event.key === ' ') && current >= 0) {
+      event.preventDefault();
+      options[current].click();
+      return;
+    }
+    const steps = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 };
+    const step = steps[event.key];
+    if (!step && event.key !== 'Home' && event.key !== 'End') return;
+    event.preventDefault();
+    const index = event.key === 'Home' ? 0 : event.key === 'End' ? options.length - 1 :
+      (current + step + options.length) % options.length;
+    options.forEach((button, i) => { button.tabIndex = i === index ? 0 : -1; });
+    options[index].focus();
+  });
+  select.addEventListener('change', sync);
+  sync();
+}
+
+const otamaColors = [
+  { name: '原色', tones: [] },
+  { name: '櫻花粉', tones: ['#f5b9d4', '#d68aae', '#b9668e', '#ffd7e8', '#d68aae'] },
+  { name: '晴空藍', tones: ['#aed7e9', '#79afcb', '#598ea9', '#ccecf6', '#79afcb'] },
+  { name: '檸檬黃', tones: ['#f5d464', '#c8a545', '#a9842b', '#fff1a7', '#c8a545'] },
+];
+const otamaColorKey = 'otama-lab-color';
+const otamaColorProperties = ['neck', 'neck-edge', 'neck-shadow', 'face', 'face-edge'];
+
+function bindOtamaColor() {
+  const root = document.documentElement;
+  const button = document.querySelector('.otama-color');
+  const status = document.querySelector('.otama-color-status');
+  function render(index) {
+    const { tones } = otamaColors[index];
+    otamaColorProperties.forEach((part, i) => {
+      const property = `--otama-${part}`;
+      if (tones.length) root.style.setProperty(property, tones[i]);
+      else root.style.removeProperty(property);
+    });
+  }
+  let index = 0;
+  function load() {
+    try {
+      const stored = Number(localStorage.getItem(otamaColorKey));
+      if (Number.isInteger(stored) && otamaColors[stored]) index = stored;
+    } catch { /* 儲存空間停用時仍可在當頁換色。 */ }
+    render(index);
+  }
+  load();
+  // 從瀏覽器上一頁返回時，也使用最後一次選的顏色。
+  window.addEventListener('pageshow', event => { if (event.persisted) load(); });
+  window.addEventListener('storage', event => { if (event.key === otamaColorKey) load(); });
+  button?.addEventListener('click', () => {
+    index = (index + 1) % otamaColors.length;
+    render(index);
+    status.textContent = `Otama 換成${otamaColors[index].name}`;
+    try { localStorage.setItem(otamaColorKey, String(index)); }
+    catch { /* 當頁的顏色已經換好。 */ }
+  });
+}
+
+// src/copy.js
+// 台詞跟操作分開，讓三個舞台共用同一個 Otama 的口吻。
+const otamaLines = {
+  virtual: ['按住琴頸，滑一下～', '越靠近我，音就越高喔。', '想聽的話，點一下喇叭。'],
+  live: ['開麥克風，吹奏一個音喔。', '滑過去的音會畫成線！', '我很會聽，偶爾會聽到風。'],
+  wah: ['一指滑琴頸，一指捏我。', '往下拖，我就張嘴啦～', '用滑鼠也可以先開持續發聲。'],
+};
+
+function bindOtamaTips(button, stage, lines) {
+  if (!button || !stage?.querySelector('.otama-tip')) return;
+  const bubble = stage.querySelector('.otama-tip');
+  const message = bubble.querySelector('[role=status]') || bubble;
+  const face = stage.querySelector('.face');
+  let index = 0;
+  let timer;
+  const reset = () => {
+    clearTimeout(timer);
+    bubble.hidden = true;
+    face.classList.remove('otama-speaking');
+    index = 0;
+  };
+  button.addEventListener('click', () => {
+    clearTimeout(timer);
+    if (index === lines.length) { reset(); return; }
+    bubble.hidden = false;
+    message.textContent = lines[index++];
+    face.classList.remove('otama-speaking');
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      // 重啟短動畫，讓連續點選也能看到每句話的起拍。
+      void face.offsetWidth;
+      face.classList.add('otama-speaking');
+    }
+    if (!bubble.querySelector('button')) timer = setTimeout(reset, 4200);
+  });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape') reset(); });
+}
+
+function blockArtworkDragging() {
+  document.addEventListener('dragstart', event => {
+    if (event.target instanceof Element && event.target.closest('img, svg, .face')) event.preventDefault();
   });
 }
 
@@ -1150,7 +1284,7 @@ function resetReadout() {
   stability.reset();
 }
 const microphone = new MicrophoneInput({
-  workerURL: new URL('./pitch-worker.js?v=9a057c750089', document.baseURI),
+  workerURL: new URL('./pitch-worker.js?v=d9376a234289', document.baseURI),
   onState(state, message) {
     const active = state === 'listening', pending = state === 'requesting';
     for (const id of ['microphone', 'focus-microphone']) {
@@ -1219,16 +1353,25 @@ document.addEventListener('keydown', event => {
 window.addEventListener('resize', () => timeline.draw());
 if (window.ResizeObserver) new ResizeObserver(() => timeline.draw()).observe(liveElement('timeline'));
 // Sound only matters for synthesized replay here; the microphone stays separate.
-const liveSound = liveElement('live-sound');
+const replaySoundButtons = ['live-sound', 'replay-sound'].map(liveElement).filter(Boolean);
 function setLiveSound(on) {
   PitchPlayer.setMuted(!on);
-  if (!liveSound) return;
-  const label = on ? '關閉重播聲音' : '開啟重播聲音';
-  liveSound.setAttribute('aria-pressed', String(on));
-  liveSound.setAttribute('aria-label', label); liveSound.title = label;
-  liveElement('live-sound-icon').setAttribute('href', on ? '#live-volume' : '#live-muted');
+  for (const button of replaySoundButtons) {
+    const label = on ? '關閉重播聲音' : '開啟重播聲音';
+    button.setAttribute('aria-pressed', String(on));
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    liveElement(`${button.id}-icon`).setAttribute('href', on ? '#live-volume' : '#live-muted');
+  }
 }
-liveSound?.addEventListener('click', () => setLiveSound(PitchPlayer.muted));
-showSoundGate(setLiveSound);
+for (const button of replaySoundButtons) button.addEventListener('click', () => {
+  const on = PitchPlayer.muted;
+  rememberLabSound(on);
+  setLiveSound(on);
+});
+setLiveSound(prefersLabSound());
+bindOtamaTips(liveElement('live-info'), document.querySelector('.live-face-stage'), otamaLines.live);
+blockArtworkDragging();
+bindOtamaColor();
 
 })();
