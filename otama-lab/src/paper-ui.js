@@ -105,9 +105,10 @@ const otamaColors = [
   { name: '櫻花粉', tones: ['#f5b9d4', '#d68aae', '#b9668e', '#ffd7e8', '#d68aae'] },
   { name: '晴空藍', tones: ['#aed7e9', '#79afcb', '#598ea9', '#ccecf6', '#79afcb'] },
   { name: '檸檬黃', tones: ['#f5d464', '#c8a545', '#a9842b', '#fff1a7', '#c8a545'] },
+  { name: '炭黑', tones: ['#34363a', '#4b4e54', '#25272b', '#303236', '#4b4e54', '#fbfaf6'] },
 ];
 const otamaColorKey = 'otama-lab-color';
-const otamaColorProperties = ['neck', 'neck-edge', 'neck-shadow', 'face', 'face-edge'];
+const otamaColorProperties = ['neck', 'neck-edge', 'neck-shadow', 'face', 'face-edge', 'eye'];
 
 export function bindOtamaColor() {
   const root = document.documentElement;
@@ -117,7 +118,7 @@ export function bindOtamaColor() {
     const { tones } = otamaColors[index];
     otamaColorProperties.forEach((part, i) => {
       const property = `--otama-${part}`;
-      if (tones.length) root.style.setProperty(property, tones[i]);
+      if (tones[i]) root.style.setProperty(property, tones[i]);
       else root.style.removeProperty(property);
     });
   }
