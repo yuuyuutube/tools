@@ -22,6 +22,7 @@ const streakText = document.querySelector('#streak');
 const announcement = document.querySelector('#announcement');
 
 const motionAPI = window.DeviceMotionEvent;
+const meterEnabled = new URLSearchParams(window.location.search).get('mode') === 'dev';
 const probeDuration = 1800;
 const restDuration = 150;
 const sampleDuration = 85;
@@ -44,8 +45,21 @@ let shakeSample;
 let casting = false;
 let streak = 0;
 let measurement;
-const launchScore = 180;
-const clearScreenScore = 210;
+const launchScore = 400;
+const clearScreenScore = 475;
+const throwCalibration = [[0, 0], [125, 0.18], [175, 0.48], [clearScreenScore, 1]];
+
+function calibratedStrength(score) {
+  for (let index = 1; index < throwCalibration.length; index++) {
+    const [upperScore, upperStrength] = throwCalibration[index];
+    if (score <= upperScore) {
+      const [lowerScore, lowerStrength] = throwCalibration[index - 1];
+      const progress = (score - lowerScore) / (upperScore - lowerScore);
+      return lowerStrength + (upperStrength - lowerStrength) * progress;
+    }
+  }
+  return 1;
+}
 
 function finishMeasurement(cancelled = false) {
   if (!measurement) return;
@@ -86,7 +100,7 @@ function setInput(mode, message) {
   enableButton.hidden = mode !== 'permission';
   castButton.hidden = mode !== 'button';
   switchButton.hidden = mode !== 'motion' && !prefersButton;
-  meterButton.hidden = mode !== 'motion';
+  meterButton.hidden = !meterEnabled || mode !== 'motion';
   switchButton.textContent = prefersButton ? '改為甩動擲筊' : '改為點擊按鈕擲筊';
 }
 
@@ -184,8 +198,9 @@ function onMotion({ rotationRate, acceleration }) {
   const timer = setTimeout(() => {
     const { peak } = shakeSample;
     shakeSample = undefined;
-    const t = Math.min(1, Math.max(0, (peak * 100 - launchScore) / (clearScreenScore - launchScore)));
-    void toss(Math.min(1, peak / 1.8) ** 1.3, t * t * (3 - 2 * t));
+    const score = peak * 100;
+    const t = Math.min(1, Math.max(0, (score - launchScore) / (clearScreenScore - launchScore)));
+    void toss(calibratedStrength(score), t * t * (3 - 2 * t));
   }, sampleDuration);
   shakeSample = { peak: strength, timer };
 }
