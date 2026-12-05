@@ -1,3 +1,5 @@
+import { mountCompanion } from './companion';
+import { repairTips } from './copy';
 import { createRepairTimeline } from './repair-timeline';
 import { canIssueCertificate } from './certificate';
 import { createCertificateDialog } from './certificate-dialog';
@@ -15,15 +17,15 @@ import { mountLabNavigation } from './navigation';
 import { newRepairFlow,markRepairHeard,advanceRepair,canVisitRepair,visitRepair,finishRepair,invalidateRepair,type RepairStep } from './repair-flow';
 import { icon } from './icons';
 const app=document.querySelector<HTMLElement>('#app')!;
-document.title='鈴聲考古 · BEEP LAB';
+document.title='鈴聲考古｜RINGTONE ARCHAEOLOGY';
 const steps=[{title:'先聽原曲',short:'聽原曲'},{title:'再聽錯誤版',short:'聽錯誤版'},{title:'動手修復你的樂譜',short:'修復樂譜'},{title:'確認後，送出答案',short:'送出答案'},{title:'答對了，修復成功！',short:'通關'}];
-app.innerHTML=`<header class="site-header repair-header"><img src="./favicon.svg" width="32" height="32" alt=""/><h1>RINGTONE ARCHAEOLOGY</h1></header>
+app.innerHTML=`<header class="site-header repair-header"><h1 class="sr-only">鈴聲考古</h1></header>
 <main class="repair-main">
   <div class="repair-level-picker"><label for="repair-level-select">關卡</label><select id="repair-level-select"></select><span id="repair-progress-count"></span><button id="repair-certificate-return" class="repair-certificate-return" hidden>通關證書</button></div>
   <div class="repair-level-label"><span id="repair-level-number"></span><span id="repair-level-title"></span></div><p class="repair-attribution"></p><p id="repair-progress-warning" role="status"></p>
   <ol class="repair-steps" aria-label="本關步驟">${steps.map((step,index)=>`<li><button data-step="${index+1}" aria-label="步驟 ${index+1}：${step.short}"><span class="repair-step-dot">${index+1}</span><span>${step.short}</span></button></li>`).join('')}</ol>
-  <div class="repair-stage-heading"><p id="repair-step-count"></p><h2 id="repair-stage-title" tabindex="-1"></h2></div>
-  <div class="repair-audio-bar" hidden><p id="repair-audio" role="status" aria-live="polite"></p><button id="repair-stop" aria-label="停止播放">${icon('stop')}</button><button id="repair-enable" hidden>${icon('volume')}<span>啟用聲音</span></button></div>
+  <div class="repair-stage-heading"><p id="repair-step-count" class="sr-only"></p><h2 id="repair-stage-title" tabindex="-1"></h2></div>
+  <div class="repair-companion feedback-row"></div><div class="repair-audio-bar" hidden><p id="repair-audio" role="status" aria-live="polite"></p><button id="repair-stop" aria-label="停止播放">${icon('stop')}</button><button id="repair-enable" hidden>${icon('volume')}<span>啟用聲音</span></button></div>
   <div id="repair-playback-timeline"></div>
   <section data-pane="1" aria-label="步驟一：聽原曲">
     <p class="repair-stage-copy"><span id="repair-intro-difference"></span>。先聽正確版本，記住旋律，待會你要把錯誤版修回來。</p>
@@ -60,6 +62,7 @@ app.innerHTML=`<header class="site-header repair-header"><img src="./favicon.svg
   </section>
 </main>`;
 mountLabNavigation('archaeology');
+mountCompanion(document.querySelector('.repair-companion')!, () => repairTips[flow.step - 1]!);
 const levels=repairLevels();
 let progress:RepairProgress;try{progress=readRepairProgress(localStorage);}catch{progress={completed:[],current:'nokia',writable:false,warning:'瀏覽器無法儲存闖關進度；仍可遊玩。'};}
 const retiredLevels:Record<string,string>={'fate':'can-can','swan-lake':'william-tell'};
@@ -119,7 +122,7 @@ function renderFlow(focus=false){
   $('#repair-step-count').textContent=`步驟 ${flow.step} / 5`;$('#repair-stage-title').textContent=steps[flow.step-1].title;
   $<HTMLButtonElement>('#repair-next-reference').disabled=!flow.heardReference;$<HTMLButtonElement>('#repair-next-damaged').disabled=!flow.heardDamaged;
   $('#repair-reference-help').hidden=flow.heardReference;$('#repair-damaged-help').hidden=flow.heardDamaged;
-  if(focus){$('#repair-stage-title').focus({preventScroll:true});window.scrollTo(0,0);}
+  if(focus){$('#repair-stage-title').focus({preventScroll:true});$('.repair-main').scrollTo(0,0);}
 }
 const playbackTimeline=createRepairTimeline($('#repair-playback-timeline'));
 engine.onProgress=(seconds,total)=>playbackTimeline.update(seconds,total);

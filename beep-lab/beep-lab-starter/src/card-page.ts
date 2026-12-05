@@ -8,9 +8,9 @@ import { icon } from './icons';
 import { createCardArt, resolveArtStyle } from './card-art';
 import { drawTone, paletteName, resolveTone } from './art-palettes';
 const app=document.querySelector<HTMLElement>('#app')!;
-document.title='BEEP CARD';
+document.title='旋律卡片｜BEEP CARD';
 document.documentElement.classList.add('card-mode');
-app.innerHTML=`<header class="site-header"><img src="./favicon.svg" width="32" height="32" alt=""/><span class="card-brand">BEEP CARD</span></header><main class="card-main"><article class="beep-card"><div class="card-art"></div><div class="art-controls"><label for="card-art-style">圖案</label><select id="card-art-style"><option value="weave">旋律織紋</option><option value="stars">聲音星圖</option><option value="rhythm">節奏構成</option><option value="terrain">聲音地形</option><option value="letterpress">旋律活版</option><option value="specimen">音符標本</option><option value="windows">聲音窗景</option></select><button id="card-tone" type="button">${icon('palette')}<span>換配色</span></button></div><h1 class="card-title"></h1><p class="card-meta"></p><div class="card-score" aria-label="旋律音符"></div><div class="transport"><button id="card-play" class="play-button">${icon('play')}<span>播放</span></button><button id="card-stop">${icon('stop')}<span>停止</span></button><button id="card-mute" aria-label="靜音" aria-pressed="false">${icon('volume')}</button></div><p class="card-status" role="status" aria-live="polite">點播放聆聽旋律。</p><button id="card-enable" hidden>${icon('volume')}<span>啟用聲音</span></button><div class="card-actions"><a id="card-edit" class="save-button">${icon('edit')}<span>編輯這首</span></a><button id="card-share">${icon('share')}<span>分享</span></button></div></article></main>`;
+app.innerHTML=`<header class="site-header"><button id="card-mute" aria-label="靜音" aria-pressed="false">${icon('volume')}</button></header><main class="card-main"><article class="beep-card"><div class="card-art"></div><div class="art-controls"><label for="card-art-style">圖案</label><select id="card-art-style"><option value="weave">旋律織紋</option><option value="stars">聲音星圖</option><option value="rhythm">節奏構成</option><option value="terrain">聲音地形</option><option value="letterpress">旋律活版</option><option value="specimen">音符標本</option><option value="windows">聲音窗景</option></select><button id="card-tone" type="button">${icon('palette')}<span>換配色</span></button></div><h1 class="card-title"></h1><p class="card-meta"></p><div class="transport"><button id="card-play" class="play-button">${icon('play')}<span>播放</span></button><button id="card-stop" aria-label="停止播放" title="停止播放">${icon('stop')}</button></div><p class="card-status" role="status" aria-live="polite"></p><button id="card-enable" hidden>${icon('volume')}<span>啟用聲音</span></button><div class="card-actions"><a id="card-edit" class="save-button">${icon('edit')}<span>編輯這首</span></a><button id="card-share" aria-label="分享" title="分享">${icon('share')}</button></div><div class="card-score" aria-label="旋律音符"></div></article></main>`;
 mountLabNavigation('card');
 const melody:Melody|undefined=(()=>{
 try { return !location.hash&&['1','birthday'].includes(new URLSearchParams(location.search).get('demo')??'')?birthdayMelody():readSharedMelody(location.hash); }
@@ -47,10 +47,10 @@ if (melody) {
   const enable=document.querySelector<HTMLButtonElement>('#card-enable')!;
   const score=document.querySelector<HTMLElement>('.card-score')!;
   document.querySelector('.card-title')!.textContent=melody.title;
-  document.title=`${melody.title} · BEEP CARD`;
+  document.title=`${melody.title}｜BEEP CARD`;
   document.querySelector('.card-meta')!.textContent=`${melody.tempoBpm} BPM · ${melody.events.length} 個音符／休止符 · ${melody.events.reduce((sum,e)=>sum+eventSeconds(e,melody.tempoBpm),0).toFixed(1)} 秒`;
   const notes=melody.events.map((event,index)=>{const note=document.createElement('span');note.textContent=formatEvent(event);note.dataset.index=String(index);score.append(note);return note;});
-  function idle() {play.classList.remove('playing');play.querySelector('span')!.textContent='播放';status.textContent='點播放聆聽旋律。';}
+  function idle() {play.classList.remove('playing');play.querySelector('span')!.textContent='播放';status.textContent='';}
   function stop() {attempt++;engine.stop();idle();}
   function audioError(error:unknown) {idle();status.textContent=error instanceof AudioActivationError?error.message:'無法播放，請再試一次。';enable.hidden=error instanceof AudioActivationError&&!error.recoverable;}
   engine.onEnd=idle;

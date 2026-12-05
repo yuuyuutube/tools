@@ -1,3 +1,6 @@
+import { rememberSound, soundIsMuted } from './sound-preference';
+import { mountCompanion } from './companion';
+import { composerTips } from './copy';
 import { mountLabNavigation } from './navigation';
 import './style.css';
 import { createShareDialog } from './share-dialog';
@@ -22,7 +25,8 @@ const history = new EditHistory();
 let savedDigest: string | undefined;
 let viewMode: 'classic' | 'studio' = 'classic';
 function melodyDigest() { return JSON.stringify([state.melody.id, state.melody.title, state.melody.tempoBpm, state.melody.events]); }
-let muted = false;
+let muted = soundIsMuted();
+player.setMuted(muted);
 let library: ReturnType<typeof readLibrary>;
 try { library = ensureStarterLibrary(localStorage); }
 catch { library = { songs: [], writable: false, warning: '瀏覽器禁止本機儲存；仍可編輯與播放。' }; }
@@ -36,7 +40,7 @@ const keys: { key: string; pitch?: string; label: string; symbol?: IconName }[] 
   { key: '0', label: '休止', symbol: 'rest' }, { key: '#', label: '升音', symbol: 'sharp' },
 ];
 $('#app').innerHTML = `
-  <header class="site-header"><img src="./favicon.svg" width="32" height="32" alt="" /><h1>BEEP COMPOSER</h1><div class="mode-switch" role="group" aria-label="編輯模式"><button id="mode-classic" aria-pressed="true">Classic</button><button id="mode-studio" aria-pressed="false">Studio</button></div><button id="focus-toggle" aria-label="進入專注模式" title="專注模式" aria-pressed="false">${icon('expand')}</button></header>
+  <header class="site-header"><h1 class="sr-only">編曲器</h1><div class="mode-switch" role="group" aria-label="編輯模式"><button id="mode-classic" aria-pressed="true">經典</button><button id="mode-studio" aria-pressed="false">音軌</button></div><button id="mute" aria-label="靜音" aria-pressed="false">${icon('volume')}</button><button id="open-library" aria-label="已儲存作品" title="已儲存作品">${icon('folder')}</button><button id="focus-toggle" aria-label="進入專注模式" title="專注模式" aria-pressed="false">${icon('expand')}</button></header>
   <main>
     <section class="instrument" aria-label="單音編曲器">
       <div class="editor-panel">
@@ -47,9 +51,9 @@ $('#app').innerHTML = `
           <div class="lcd-footer"><span id="position" aria-label="游標位置">0 / 0</span><span id="duration">0.0 秒</span><span id="octave">下一音 2</span><button id="selected-octave" data-command="selectedOctave" title="擴充功能：調整選取音的八度" disabled>${icon('octave')}<span>選取音 —</span></button></div>
         </div>
         <div id="studio-panel" hidden></div>
-        <div class="history-tools" aria-label="編輯紀錄"><button id="undo" aria-label="復原" title="復原 Ctrl/⌘ Z" disabled>${icon('undo')}<span>復原</span></button><button id="redo" aria-label="重做" title="重做 Ctrl/⌘ Shift Z" disabled>${icon('redo')}<span>重做</span></button></div>
-        <div class="edit-tools"><div class="cursor-controls"><button data-command="ArrowLeft" aria-label="游標向左">${icon('left')}</button><button data-command="ArrowRight" aria-label="游標向右">${icon('right')}</button><button data-command="Backspace" aria-label="刪除游標左方音符">${icon('backspace')}</button></div><button data-command="." class="dot-key" aria-label="切換左方音符附點">${icon('dot')}<span>附點</span></button></div>
-        <div class="transport"><button id="play" class="play-button" aria-label="播放旋律">${icon('play')}<span>播放</span></button><button id="stop" aria-label="停止播放">${icon('stop')}<span>停止</span></button><button id="mute" aria-label="靜音" aria-pressed="false">${icon('volume')}</button></div>
+        <div class="composer-tools"><div class="history-tools" aria-label="編輯紀錄"><button id="undo" aria-label="復原" title="復原 Ctrl/⌘ Z" disabled>${icon('undo')}</button><button id="redo" aria-label="重做" title="重做 Ctrl/⌘ Shift Z" disabled>${icon('redo')}</button></div>
+        <div class="edit-tools"><div class="cursor-controls"><button data-command="ArrowLeft" aria-label="游標向左">${icon('left')}</button><button data-command="ArrowRight" aria-label="游標向右">${icon('right')}</button><button data-command="Backspace" aria-label="刪除游標左方音符">${icon('backspace')}</button></div><button data-command="." class="dot-key" aria-label="切換左方音符附點">${icon('dot')}</button></div></div>
+        <div class="transport"><button id="play" class="play-button" aria-label="播放旋律">${icon('play')}<span>播放</span></button><button id="stop" aria-label="停止播放">${icon('stop')}</button></div>
         <div id="sound-recovery" class="sound-recovery" hidden>
           <p id="sound-recovery-message" role="status">聲音尚未啟用</p>
           <button id="enable-sound">${icon('volume')}<span>啟用聲音</span></button>
@@ -60,11 +64,10 @@ $('#app').innerHTML = `
       </div></div>
       <div class="settings-panel">
         <div class="tempo-row"><label for="tempo">速度 <span>BPM</span></label><input id="tempo" type="range" min="40" max="240" step="1" value="120" /><input id="tempo-number" type="number" inputmode="numeric" min="40" max="240" step="1" value="120" aria-label="每分鐘拍數" enterkeyhint="done" /></div>
-        <p id="status" class="status" role="status" aria-live="polite">按 1–7 輸入音符，長按可加入附點。</p>
-        <div class="workspace-actions"><button id="save" class="save-button">${icon('save')}<span>儲存</span></button><button id="share">${icon('share')}<span>分享</span></button><button id="new">${icon('add')}<span>新旋律</span></button><button id="demo">${icon('load')}<span>示範</span></button></div>
+        <div class="workspace-actions"><div class="feedback-row"><p id="status" class="status" role="status" aria-live="polite"></p></div><button id="save" class="save-button" aria-label="儲存" title="儲存">${icon('save')}</button><button id="share" aria-label="分享" title="分享">${icon('share')}</button><button id="new" aria-label="新旋律" title="新旋律">${icon('add')}</button><button id="demo" aria-label="示範" title="示範">${icon('load')}</button></div>
       </div>
     </section>
-    <section class="below"><details class="guide"><summary>操作說明 ${icon('chevron')}</summary><div class="guide-body">
+    <dialog class="workspace-library" aria-labelledby="workspace-title"><div class="share-dialog-heading"><h2 id="workspace-title">已儲存作品</h2><form method="dialog"><button aria-label="關閉">${icon('close')}</button></form></div><section class="below"><details class="guide"><summary>操作說明 ${icon('chevron')}</summary><div class="guide-body">
 <p>Studio 點音符選取，點外部空白或按 Esc 取消選取。未選取時，下方欄位設定下一音；選取時只修改該音符，新增設定會另外保留。每格直線間距代表一個四分音符；音符與休止符依累積時值排列，附點會增加一半寬度。最後的「下一個音符」欄可預覽並點擊新增。休止列固定在圖下方，不受音高區上下捲動影響。拖曳音塊本體可與目標音符交換位置，或選取後按 Alt＋左右鍵。滑鼠移到既有欄位則會出現虛線音高預覽。拖曳選取音右側把手可改時值，放開套用、Esc 取消；把手也支援左右方向鍵。音高／時值欄位可精確調整。復原／重做跨兩個模式共用；快捷鍵 Ctrl／⌘ Z、Ctrl／⌘ Shift Z。載入其他作品會重設編輯紀錄。專注模式保留目前模式：Classic 顯示編輯器與鍵盤，Studio 只顯示編輯器。</p>
       <div class="guide-grid">
         <section class="guide-section" aria-labelledby="guide-notes"><h3 id="guide-notes">輸入音符</h3>
@@ -91,11 +94,14 @@ $('#app').innerHTML = `
       <section class="guide-support" aria-labelledby="guide-sound"><h3 id="guide-sound">聲音與儲存</h3><ul class="guide-list"><li>第一次點音符或播放會啟用聲音。若啟用失敗，按「啟用聲音」重試，再按音符或播放。</li><li>iPhone 若仍無聲，請確認媒體音量。</li><li>作品僅儲存在目前瀏覽器，換裝置或瀏覽器不會同步。</li></ul></section>
       <p class="historical-note">現代復刻，音色及部分操作為近似設計；附點按鈕與選取音八度調整為擴充功能。</p>
     </div></details>
-    <div class="library"><div class="library-heading"><h2>已儲存作品 <span id="library-count">0</span></h2><span>僅儲存於此瀏覽器</span></div><div id="library-notice"></div><div id="songs"></div></div></section>
+    <div class="library"><div class="library-heading"><span id="library-count">0</span></div><div id="library-notice"></div><div id="songs"></div></div></section></dialog>
   </main>
   <dialog id="confirm-dialog" aria-labelledby="confirm-title"><form method="dialog"><h2 id="confirm-title">確認操作</h2><p id="confirm-text"></p><div class="dialog-actions"><button value="cancel">取消</button><button value="confirm" class="save-button">確認</button></div></form></dialog>
 `;
 mountLabNavigation('composer');
+let tipIndex = 0;
+mountCompanion($('.feedback-row'), () => composerTips[tipIndex++ % composerTips.length]!);
+$('#open-library').onclick = () => $<HTMLDialogElement>('.workspace-library').showModal();
 let studioSelection = false;
 const shareDialog=createShareDialog(()=>({...state.melody,title:titleInput.value.trim()}),stop);
 $('#share').onclick=()=>{try{shareDialog.open();}catch(error){notify((error as Error).message);}};
@@ -114,12 +120,23 @@ function setViewMode(mode: 'classic' | 'studio') {
   stop(); viewMode = mode;
   document.documentElement.classList.toggle('studio-mode', mode === 'studio');
   $('#studio-panel').hidden = mode !== 'studio';
+  $<HTMLButtonElement>('#mode-classic').tabIndex = mode === 'classic' ? 0 : -1;
+  $<HTMLButtonElement>('#mode-studio').tabIndex = mode === 'studio' ? 0 : -1;
   $('#mode-classic').setAttribute('aria-pressed', String(mode === 'classic'));
   $('#mode-studio').setAttribute('aria-pressed', String(mode === 'studio'));
   renderScore(); if (mode === 'studio') studio.reveal();
 }
 $('#mode-classic').onclick = () => setViewMode('classic');
 $('#mode-studio').onclick = () => setViewMode('studio');
+$<HTMLButtonElement>('#mode-studio').tabIndex = -1;
+$('.mode-switch').addEventListener('keydown', event => {
+  if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+  event.preventDefault();
+  const mode = event.key === 'Home' ? 'classic' : event.key === 'End' ? 'studio'
+    : viewMode === 'classic' ? 'studio' : 'classic';
+  setViewMode(mode);
+  $(`#mode-${mode}`).focus();
+});
 function restoreHistory(direction: 'undo' | 'redo') {
   stop(); state = history[direction](state);
   titleInput.value = state.melody.title;
@@ -162,7 +179,13 @@ window.addEventListener('resize', updateFocusViewport);
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && focusMode && !event.defaultPrevented) { event.preventDefault(); setFocusMode(false); stop(); }
 });
-function notify(message: string) { $('#status').textContent = message; }
+let statusTimer: ReturnType<typeof setTimeout>;
+function notify(message: string) {
+  clearTimeout(statusTimer);
+  const status = $('#status');
+  status.textContent = message;
+  statusTimer = setTimeout(() => { status.textContent = ''; }, 2600);
+}
 function renderAudioRecovery() {
   $('#sound-recovery').hidden = player.availability !== 'blocked' || muted;
 }
@@ -274,14 +297,17 @@ $('#play').onclick = () => {
   if (player.isPlaying) { stop(); return; }
   if (!state.melody.events.length) { notify('先按幾個音符，或載入示範旋律。'); return; }
   void player.playMelody(state.melody).then(() => {
-    if (player.isPlaying) { $('#play').classList.add('playing'); $('#lcd-mode').textContent = '播放中'; notify('播放中 · 再按播放或空白鍵可停止。'); }
+    if (player.isPlaying) { $('#play').classList.add('playing'); $('#lcd-mode').textContent = '播放中'; notify('播放中'); }
   }).catch(handleAudioError);
 };
 $('#stop').onclick = () => { stop(); notify('已停止。'); };
-$('#mute').onclick = () => {
-  muted = !muted; player.setMuted(muted);
+function renderMute() {
   $('#mute').setAttribute('aria-pressed', String(muted)); $('#mute').setAttribute('aria-label', muted ? '取消靜音' : '靜音'); $('#mute').innerHTML = icon(muted ? 'muted' : 'volume');
   renderAudioRecovery();
+}
+renderMute();
+$('#mute').onclick = () => {
+  muted = !muted; player.setMuted(muted); rememberSound(muted); renderMute();
   if (muted) notify('已靜音。');
   else void player.unlock().then(() => notify('聲音已啟用。')).catch(handleAudioError);
 };
@@ -331,9 +357,9 @@ document.querySelectorAll<HTMLButtonElement>('[data-key]').forEach(button => {
   button.onclick = event => { if (event.detail === 0) apply(button.dataset.key!); };
 });
 const musicKeys = new Set('0123456789*#'.split(''));
-function textTarget(target: EventTarget | null) { return target instanceof HTMLElement && (target.matches('input, textarea, select') || target.isContentEditable); }
+function textTarget(target: EventTarget | null) { return target instanceof HTMLElement && (target.matches('input, textarea, select, .select-trigger') || target.isContentEditable); }
 document.addEventListener('keydown', event => {
-  if(event.defaultPrevented||document.querySelector('.share-dialog[open]'))return;
+  if(event.defaultPrevented||document.querySelector('dialog[open]'))return;
   if(event.key==='Escape'&&viewMode==='studio'&&!$<HTMLDialogElement>('#confirm-dialog').open) {
     cancelPress(); stop(); studioSelection=false; renderScore(); return;
   }
@@ -344,7 +370,7 @@ document.addEventListener('keydown', event => {
   if (musicKeys.has(event.key)) {
     event.preventDefault(); if (!event.repeat) beginPress(event.key, document.querySelector<HTMLElement>(`[data-key="${event.key}"]`) ?? undefined);
   } else if (['ArrowLeft', 'ArrowRight', 'Backspace', '.'].includes(event.key)) { event.preventDefault(); apply(event.key); }
-  else if (event.code === 'Space' && (event.target === enableSoundButton || (event.target instanceof HTMLElement && !!event.target.closest('#focus-toggle, #focus-exit, #selected-octave, #undo, #redo, #mode-classic, #mode-studio, .studio-actions button, .roll-note, .roll-resize, .rest-next')))) return;
+  else if (event.code === 'Space' && (event.target === enableSoundButton || (event.target instanceof HTMLElement && !!event.target.closest('button:not(.music-key), a, summary, #focus-toggle, #focus-exit, #selected-octave, #undo, #redo, #mode-classic, #mode-studio, .studio-actions button, .roll-note, .roll-resize, .rest-next')))) return;
   else if (event.code === 'Space') { event.preventDefault(); if (!event.repeat) $('#play').click(); }
   else if (event.key === 'Escape') { cancelPress(); stop(); if(viewMode==='studio'){studioSelection=false;renderScore();} }
 });
@@ -408,7 +434,7 @@ function renderLibrary() {
     const details = document.createElement('small'); details.textContent = `${song.events.length} 個音符／休止符 · ${song.tempoBpm} BPM`;
     info.append(name, details);
     const loadButton = document.createElement('button'); loadButton.innerHTML = `${icon('load')}<span>載入</span>`; loadButton.setAttribute('aria-label', `載入 ${song.title}`);
-    loadButton.onclick = async () => { if (!dirty || await confirmAction('目前旋律尚未儲存。確定捨棄並載入收藏？')) load(song, true); };
+    loadButton.onclick = async () => { if (!dirty || await confirmAction('目前旋律尚未儲存。確定捨棄並載入收藏？')) { load(song, true); $<HTMLDialogElement>('.workspace-library').close(); } };
     const deleteButton = document.createElement('button'); deleteButton.innerHTML = icon('trash'); deleteButton.className = 'delete-song'; deleteButton.setAttribute('aria-label', `刪除 ${song.title}`);
     deleteButton.onclick = async () => {
       if (!await confirmAction(`確定刪除收藏「${song.title}」？此操作無法復原。`)) return;

@@ -1,13 +1,22 @@
 :root {
-  font-family: Arial, 'Noto Sans TC', sans-serif;
-  color: #282b25;
-  background: #f2f1e9;
+  font-family: "Helvetica Neue", Helvetica, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
   font-synthesis: none;
-  --ink: #282b25;
-  --muted: #636b59;
-  --line: #c7ccbe;
-  --orange: #bd4828;
+  -webkit-font-smoothing: antialiased;
+  --bg: #e8e4dc;
+  --paper: #fbfaf6;
+  --card: #f7f4ee;
+  --ink: #24221f;
+  --muted: #6b6760;
+  --faint: #b9b4a9;
+  --line: #d8d4ca;
+  --pink: #ff48b0;
+  --blue: #0078bf;
+  --yellow: #ffe800;
+  --orange: #ff6b35;
   --lcd: #c5d49e;
+  --paper-shadow: 0 0 0 1px #24221f0d, 0 8px 24px -14px #281e0a59;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }

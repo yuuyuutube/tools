@@ -14,8 +14,8 @@ import { shareUrl } from './music-core/share';
 import { createShareDialog } from './share-dialog';
 import { icon } from './icons';
 const app=document.querySelector<HTMLElement>('#app')!;
-document.title='POCKET MUSIC BOX';
-app.innerHTML=`<header class="site-header box-header"><img src="./favicon.svg" width="32" height="32" alt=""/><h1>POCKET MUSIC BOX</h1><a class="composer-link" href="./">${icon('add')}<span>編新旋律</span></a></header><main class="box-main"><div class="box-toolbar"><p id="box-count"></p><button id="box-stop" disabled>${icon('stop')}<span>停止</span></button></div><p class="box-storage-note">作品儲存於此瀏覽器。</p><p id="box-status" class="box-status" role="status" aria-live="polite"></p><button id="box-enable" hidden>${icon('volume')}<span>啟用聲音</span></button><div id="box-warning" role="status"></div><button id="box-restore" hidden>復原最近移除</button><div class="box-organizer"><label for="box-search">搜尋</label><input id="box-search" type="search" placeholder="搜尋曲名或標籤" autocomplete="off"/><div class="box-filters" role="group" aria-label="標籤篩選"></div></div><div class="album-grid"></div></main>`;
+document.title='音樂盒｜POCKET MUSIC BOX';
+app.innerHTML=`<header class="site-header box-header"><h1 class="sr-only">音樂盒</h1></header><main class="box-main"><div class="box-toolbar"><p id="box-count"></p><button id="box-stop" disabled>${icon('stop')}<span>停止</span></button></div><p class="box-storage-note">作品儲存於此瀏覽器。</p><p id="box-status" class="box-status" role="status" aria-live="polite"></p><button id="box-enable" hidden>${icon('volume')}<span>啟用聲音</span></button><div id="box-warning" role="status"></div><button id="box-restore" hidden>復原最近移除</button><div class="box-organizer"><label for="box-search">搜尋</label><input id="box-search" type="search" placeholder="搜尋曲名或標籤" autocomplete="off"/><div class="box-filters" role="group" aria-label="標籤篩選"></div></div><div class="album-book" aria-label="作品集"><div class="book-pages"><button id="box-prev" type="button" aria-label="上一頁">${icon('left')}</button><output id="box-page" aria-label="頁碼"></output><button id="box-next" type="button" aria-label="下一頁">${icon('right')}</button></div><div class="album-grid"></div></div></main>`;
 mountLabNavigation('box');
 const status=document.querySelector<HTMLElement>('#box-status')!;
 let starterWarning:string|undefined;
@@ -28,6 +28,48 @@ const artworks=new Map<string,ReturnType<typeof createCardArt>>();
 const playButtons=new Map<string,HTMLButtonElement>();
 const search=document.querySelector<HTMLInputElement>('#box-search')!;
 let selectedTag:string|null=null;
+const spread = matchMedia('(min-width: 750px)');
+const book = document.querySelector<HTMLElement>('.album-book')!;
+const previousPage = document.querySelector<HTMLButtonElement>('#box-prev')!;
+const nextPage = document.querySelector<HTMLButtonElement>('#box-next')!;
+const pageNumber = document.querySelector<HTMLOutputElement>('#box-page')!;
+let pageIndex = 0;
+let pageCount = 0;
+function turnPage(direction: number) {
+  const next = pageIndex + direction;
+  if (next < 0 || next >= pageCount) return;
+  pageIndex = next;
+  render();
+  document.querySelector('.box-main')!.scrollTo(0, 0);
+  if (document.activeElement === previousPage && previousPage.disabled) nextPage.focus();
+  if (document.activeElement === nextPage && nextPage.disabled) previousPage.focus();
+}
+previousPage.onclick = () => turnPage(-1);
+nextPage.onclick = () => turnPage(1);
+spread.addEventListener('change', event => {
+  pageIndex = event.matches ? Math.floor(pageIndex / 2) : pageIndex * 2;
+  render();
+});
+let swipe: {id: number; x: number; y: number} | undefined;
+book.onpointerdown = event => {
+  if (event.pointerType !== 'touch' || (event.target as Element).closest('button')) return;
+  swipe = { id: event.pointerId, x: event.clientX, y: event.clientY };
+};
+book.onpointercancel = () => { swipe = undefined; };
+book.onpointerup = event => {
+  if (swipe?.id !== event.pointerId) return;
+  const x = event.clientX - swipe.x;
+  const y = event.clientY - swipe.y;
+  swipe = undefined;
+  if (Math.abs(x) > 55 && Math.abs(x) > Math.abs(y) * 1.5) turnPage(x < 0 ? 1 : -1);
+};
+document.addEventListener('keydown', event => {
+  if (document.querySelector('dialog[open]') || (event.target as Element).closest('input, textarea')) return;
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    event.preventDefault();
+    turnPage(event.key === 'ArrowLeft' ? -1 : 1);
+  }
+});
 const tagButtons=new Map<string,HTMLButtonElement>();
 function localTags():TagResult {try{return readTags(localStorage);}catch{return {tags:new Map(),writable:false,warning:'瀏覽器無法讀取標籤。'};}}
 const tagEditor=createTagDialog((song,tags,expected)=>{
@@ -35,7 +77,7 @@ const tagEditor=createTagDialog((song,tags,expected)=>{
   if(!current.songs.some(value=>value.id===song.id))throw new Error('這首作品已被移除，無法更新標籤。');
   saveSongTags(localStorage,song.id,tags,expected);render();status.textContent=`已更新「${song.title}」的標籤。`;
 },id=>(tagButtons.get(id)??search).focus());
-search.oninput=()=>render();
+search.oninput=()=>{pageIndex=0;render();};
 function baseFor(song:Melody) {const url=new URL(location.href);url.searchParams.set('art',albumCoverStyle(song));url.searchParams.set('tone',String(albumCoverTone(song)));return url.href;}
 const sharing=createShareDialog(()=>sharingSong,stop,()=>baseFor(sharingSong));
 function resetPlayback() {
@@ -94,13 +136,21 @@ function render() {
   const filters=document.querySelector('.box-filters')!;filters.replaceChildren();
   const untagged=library.songs.filter(song=>!(metadata.tags.get(song.id)?.length)).length;
   const choices=[{key:null,name:'全部',count:library.songs.length},...(untagged?[{key:'',name:'未分類',count:untagged}]:[]),...options];
-  choices.forEach(choice=>{const button=document.createElement('button');button.textContent=`${choice.name} ${choice.count}`;button.setAttribute('aria-pressed',String(selectedTag===choice.key));button.onclick=()=>{selectedTag=choice.key;render();[...document.querySelectorAll<HTMLButtonElement>('.box-filters button')].find(value=>value.getAttribute('aria-pressed')==='true')?.focus();};filters.append(button);});
+  choices.forEach(choice=>{const button=document.createElement('button');button.textContent=`${choice.name} ${choice.count}`;button.setAttribute('aria-pressed',String(selectedTag===choice.key));button.onclick=()=>{selectedTag=choice.key;pageIndex=0;render();[...document.querySelectorAll<HTMLButtonElement>('.box-filters button')].find(value=>value.getAttribute('aria-pressed')==='true')?.focus();};filters.append(button);});
   const grid=document.querySelector<HTMLElement>('.album-grid')!;grid.replaceChildren();
+  const pageSize = spread.matches ? 2 : 1;
+  pageCount = Math.ceil(songs.length / pageSize);
+  pageIndex = Math.max(0, Math.min(pageIndex, pageCount - 1));
+  book.classList.toggle('has-spread', spread.matches && songs.length > 1);
+  previousPage.parentElement!.hidden = pageCount < 2;
+  previousPage.disabled = pageIndex === 0;
+  nextPage.disabled = pageIndex >= pageCount - 1;
+  pageNumber.value = `${pageIndex + 1} / ${pageCount}`;
   if(!library.songs.length){const empty=document.createElement('div');empty.className='box-empty';const text=document.createElement('p');text.textContent='還沒有收藏的旋律。';const link=document.createElement('a');link.href='./';link.className='card-home';link.textContent='編出第一首';empty.append(text,link);grid.append(empty);return;}
   if(!songs.length){const empty=document.createElement('div');empty.className='box-empty';const text=document.createElement('p');text.textContent='沒有符合的作品。';const clear=document.createElement('button');clear.textContent='清除篩選';clear.onclick=()=>{search.value='';selectedTag=null;render();search.focus();};empty.append(text,clear);grid.append(empty);return;}
   const pending=new Map<Element,()=>void>();
   if('IntersectionObserver'in window)observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){pending.get(entry.target)?.();pending.delete(entry.target);observer!.unobserve(entry.target);}});},{rootMargin:'250px'});
-  songs.forEach(song=>{
+  songs.slice(pageIndex * pageSize, (pageIndex + 1) * pageSize).forEach(song=>{
     const album=document.createElement('article');album.className='album-card';
     const cover=document.createElement('a');cover.className='album-cover';try{cover.href=shareUrl(song,baseFor(song));}catch{const fallback=new URL(location.href);fallback.search='';fallback.hash='';fallback.searchParams.set('song',song.id);cover.href=fallback.href;}cover.setAttribute('aria-label',`開啟 ${song.title} 的卡片`);
     const draw=()=>{const artwork=createCardArt(song,albumCoverStyle(song),albumCoverTone(song));cover.append(artwork.element);artworks.set(song.id,artwork);};

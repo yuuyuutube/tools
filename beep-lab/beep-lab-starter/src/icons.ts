@@ -1,4 +1,10 @@
 const paths = {
+  folder: '<path d="M3 6h7l2 2h9v12H3z"/>',
+  library: '<path d="M4 5h16v15H4zM3 5V3h18v2M9 10h6"/>',
+  music: '<path d="M9 17V6l11-3v11M9 9l11-3"/><ellipse cx="6" cy="17" rx="3" ry="2"/><ellipse cx="17" cy="14" rx="3" ry="2"/>',
+  card: '<rect x="3" y="5" width="18" height="14" rx="1"/><path d="m4 15 4-4 3 3 2-2 6 6"/><circle cx="16" cy="9" r="1"/>',
+  repair: '<path d="M14 6a5 5 0 0 1 7-2l-4 4 2 2 4-4a5 5 0 0 1-7 7l-7 8a3 3 0 0 1-4-4l8-7a5 5 0 0 1 1-4Z"/>',
+
   palette: '<path d="M12 3a9 9 0 0 0 0 18 2 2 0 0 0 1.5-3.3 2 2 0 0 1 1.5-3.3h2.4A3.6 3.6 0 0 0 21 10.8C21 6.5 17 3 12 3Z"/><circle cx="7.5" cy="11.5" r="1"/><circle cx="9.5" cy="7.5" r="1"/><circle cx="14.5" cy="7.5" r="1"/>',
   check: '<path d="m5 12 4 4L19 6"/>',
   tag: '<path d="M3 3h8l10 10-8 8L3 11Z"/><circle cx="7.5" cy="7.5" r="1"/>',

@@ -1,0 +1,10 @@
+const o=`<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+  <path fill="#FFE800" d="M31 10h10v17H31z"/><rect x="10" y="21" width="48" height="35" rx="15" fill="#FFE800"/>
+  <rect x="6" y="17" width="48" height="35" rx="15" fill="#0078BF"/>
+  <rect x="13" y="22" width="34" height="23" rx="11" fill="#F3E3CF"/>
+  <g class="technician-eyes" fill="#24221f"><circle cx="25" cy="31" r="1.9"/><circle cx="35" cy="31" r="1.9"/></g>
+  <g fill="#FF48B0" opacity=".5"><ellipse cx="19" cy="36" rx="3" ry="1.7"/><ellipse cx="41" cy="36" rx="3" ry="1.7"/></g>
+  <path d="M28 35q2 3 4 0" fill="none" stroke="#24221f" stroke-width="1.5" stroke-linecap="round"/>
+  <rect x="13" y="8" width="9" height="15" rx="4.5" fill="#0078BF"/>
+  <circle cx="17.5" cy="9" r="5" fill="#FF48B0"/>
+</svg>`;function c(n,e){const t=document.createElement("button");t.type="button",t.className="companion",t.setAttribute("aria-label","和修鈴聲的小幫手說話"),t.innerHTML=o;const i=document.createElement("p");i.className="companion-bubble",i.setAttribute("role","status"),n.prepend(t,i);let s;t.onclick=()=>{clearTimeout(s),i.textContent=e(),t.classList.remove("speaking"),requestAnimationFrame(()=>t.classList.add("speaking")),s=setTimeout(()=>{i.textContent=""},3600)}}const l=["按數字鍵，就有音符喔。","長按一顆音，尾巴會變長～","想讓旋律喘口氣？按 0 呀。","我剛剛在調天線啦。"],u=["先聽原曲，我也一起聽喔。","兩段輪流聽，慢慢來呀。","點音符試聽，再調音高～","這次聽聽你修好的版本。","修好啦！我的天線都豎起來了。"];class a{past=[];future=[];get canUndo(){return this.past.length>0}get canRedo(){return this.future.length>0}group;breakGroup(){this.group=void 0}record(e,t,i){const s=r=>JSON.stringify([r.melody.id,r.melody.title,r.melody.tempoBpm,r.melody.events]);s(e)!==s(t)&&((!i||i!==this.group||!this.past.length)&&this.past.push(structuredClone(e)),this.group=i,this.past.length>100&&this.past.shift(),this.future=[])}undo(e){this.breakGroup();const t=this.past.pop();return t?(this.future.push(structuredClone(e)),structuredClone(t)):e}redo(e){this.breakGroup();const t=this.future.pop();return t?(this.past.push(structuredClone(e)),structuredClone(t)):e}clear(){this.breakGroup(),this.past=[],this.future=[]}}export{a as E,l as c,c as m,u as r};
