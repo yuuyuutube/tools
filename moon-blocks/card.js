@@ -86,12 +86,12 @@ const shareCard = (() => {
     return gold;
   }
 
-  /** 1080×1350 card: the cups as they landed, the outcome, and when; a 聖筊 is sealed with its streak. */
+  /** 1080×1350 card: the cups as they landed, the outcome, and when; a run of 聖筊 is sealed with its length. */
   async function compose({ art, name, streak, standing, date }) {
     const width = 1080;
     const height = 1350;
     const meta = `${cnDate(date)}　${shichen(date)}`;
-    const sealText = streak > 0 ? `連續${cnNumber(streak)}次` : '';
+    const sealText = streak > 1 ? `連續${cnNumber(streak)}次` : '';
     await Promise.all([
       document.fonts.load(`300 120px ${serif}`, name),
       document.fonts.load(`400 24px ${serif}`, '擲筊' + meta),
