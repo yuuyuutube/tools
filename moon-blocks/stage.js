@@ -1,22 +1,28 @@
 const cupStage = (() => {
   const canvas = document.querySelector('#cups');
-  const context = canvas.getContext('2d');
+  const screenContext = canvas.getContext('2d');
+  // Swapped briefly while a share snapshot is painted.
+  let context = screenContext;
   const width = 640;
   const height = 560;
   const stage = canvas.parentElement;
   const turn = Math.PI * 2;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
-  if (!context) return { toss: async () => {} };
+  if (!context) return { toss: async () => {}, snapshot: () => null };
 
   const paintCups = createCupModel(context, width, height);
   const grip = { x: 320, y: 309, angle: -0.32, lift: 47, support: 0, upright: 0 };
   const held = [{ ...grip, roll: 0 }, { ...grip, roll: Math.PI }];
   let cups = held;
+  let restingStanding = -1;
   let headroom = 0;
   let goldBurst;
-  let goldFrame;
+  let restFrame;
+  let rocking;
   let emberSprite;
+  let snapshotCanvas;
+  let paintSnapshot;
 
   function gradient(x, y, radius, stops) {
     const fill = context.createRadialGradient(x, y, 0, x, y, radius);
@@ -120,8 +126,42 @@ const cupStage = (() => {
     context.restore();
   }
 
-  function settle(landed, standingIndex) {
+  // A cup lying flat side up rests on its curved back, so it rocks for a moment before it stops.
+  function rockingFor(landed, strength, standingIndex) {
+    const motions = landed.map((cup, index) => {
+      if (index === standingIndex || Math.cos(cup.roll) > -0.5) return null;
+      const amplitude = (0.1 + 0.11 * strength) * (0.75 + 0.5 * Math.random());
+      return {
+        amplitude: Math.random() < 0.5 ? -amplitude : amplitude,
+        frequency: 2.1 + 0.7 * Math.random(),
+        damping: 2.3 + 0.9 * Math.random(),
+        drift: (Math.random() * 2 - 1) * 0.05,
+      };
+    });
+    return motions.some(Boolean) ? { motions, start: performance.now(), duration: 1900 } : undefined;
+  }
+
+  function restingPoses(now) {
+    if (!rocking) return cups;
+    const time = (now - rocking.start) / 1000;
+    const ending = Math.max(0, 1 - time * 1000 / rocking.duration);
+    return cups.map((cup, index) => {
+      const motion = rocking.motions[index];
+      if (!motion || !ending) return cup;
+      const decay = Math.exp(-motion.damping * time) * ending;
+      const sway = Math.sin(turn * motion.frequency * time);
+      return {
+        ...cup,
+        roll: cup.roll + motion.amplitude * decay * sway,
+        angle: cup.angle + motion.drift * decay * Math.sin(Math.PI * motion.frequency * time),
+      };
+    });
+  }
+
+  function settle(landed, standingIndex, rock) {
     cups = landed;
+    restingStanding = standingIndex;
+    rocking = rock;
     if (standingIndex >= 0) {
       const { x, y } = landed[standingIndex];
       const quiet = reducedMotion.matches;
@@ -139,19 +179,50 @@ const cupStage = (() => {
         };
       });
       if (embers.length) emberSprite ??= makeEmberSprite();
-      const duration = quiet ? 1350 : 2550;
-      goldBurst = { x, y, quiet, embers, start: performance.now() };
-      function frame(now) {
-        if (now - goldBurst.start < duration) {
-          goldFrame = requestAnimationFrame(frame);
-        } else {
-          goldBurst = undefined;
-        }
-        draw(cups, now);
-      }
-      goldFrame = requestAnimationFrame(frame);
+      goldBurst = { x, y, quiet, embers, start: performance.now(), duration: quiet ? 1350 : 2550 };
     }
-    draw();
+    function frame(now) {
+      if (goldBurst && now - goldBurst.start >= goldBurst.duration) goldBurst = undefined;
+      if (rocking && now - rocking.start >= rocking.duration) rocking = undefined;
+      draw(restingPoses(now), now);
+      if (goldBurst || rocking) restFrame = requestAnimationFrame(frame);
+    }
+    frame(performance.now());
+  }
+
+  // Paints the settled cups, without motion, onto a canvas of their own for the share card.
+  function snapshot(scale = 2) {
+    if (cups === held) return null;
+    if (!snapshotCanvas) {
+      snapshotCanvas = document.createElement('canvas');
+      snapshotCanvas.width = width * scale;
+      snapshotCanvas.height = height * scale;
+      paintSnapshot = createCupModel(snapshotCanvas.getContext('2d'), width, height);
+    }
+    const brush = snapshotCanvas.getContext('2d');
+    context = brush;
+    try {
+      brush.setTransform(snapshotCanvas.width / width, 0, 0, snapshotCanvas.height / height, 0, 0);
+      brush.clearRect(0, 0, width, height);
+      drawTable();
+      cups.forEach(drawShadow);
+      if (restingStanding >= 0) {
+        const { x, y } = cups[restingStanding];
+        pool(x, y - 8, 158, 82, [
+          [0, 'rgba(255, 191, 87, 0.3)'],
+          [0.42, 'rgba(255, 143, 44, 0.11)'],
+          [1, 'rgba(255, 143, 44, 0)'],
+        ]);
+      }
+      paintSnapshot(cups);
+    } finally {
+      context = screenContext;
+    }
+    const copy = document.createElement('canvas');
+    copy.width = snapshotCanvas.width;
+    copy.height = snapshotCanvas.height;
+    copy.getContext('2d').drawImage(snapshotCanvas, 0, 0);
+    return copy;
   }
 
   function resize() {
@@ -220,8 +291,11 @@ const cupStage = (() => {
   }
 
   function toss(faces, strength, standingIndex = -1, exitHeight = 0) {
-    cancelAnimationFrame(goldFrame);
+    cancelAnimationFrame(restFrame);
     goldBurst = undefined;
+    // Gather from where the cups are drawn now, even mid-rock.
+    cups = restingPoses(performance.now());
+    rocking = undefined;
     const landed = landingPoses(faces, strength, standingIndex);
 
     if (reducedMotion.matches) {
@@ -290,7 +364,7 @@ const cupStage = (() => {
         if (tossTime < duration) {
           requestAnimationFrame(frame);
         } else {
-          settle(landed, standingIndex);
+          settle(landed, standingIndex, rockingFor(landed, strength, standingIndex));
           resolve();
         }
       }
@@ -298,5 +372,5 @@ const cupStage = (() => {
     });
   }
 
-  return { toss };
+  return { toss, snapshot };
 })();

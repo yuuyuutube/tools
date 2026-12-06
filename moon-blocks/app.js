@@ -252,9 +252,91 @@ function drawOutcome() {
   }
 }
 
+const shareButton = document.querySelector('#share');
+const viewer = document.querySelector('#viewer');
+const viewerImage = viewer.querySelector('img');
+// Phones and tablets get the share sheet; desktops download the image.
+const canShareFiles = (() => {
+  if (!matchMedia('(pointer: coarse)').matches) return false;
+  try {
+    return Boolean(navigator.canShare?.({ files: [new File([new Blob(['x'])], 'x.png', { type: 'image/png' })] }));
+  } catch {
+    return false;
+  }
+})();
+let card;
+let sharing = false;
+
+// Render the card as soon as the cups land, so a tap opens the share sheet while it still counts as a tap.
+function prepareCard({ name, holy, standingIndex }) {
+  const art = cupStage.snapshot();
+  if (!art) return;
+  const date = new Date();
+  const blob = shareCard.compose({
+    art, name, date,
+    streak: holy ? streak : 0,
+    standing: standingIndex >= 0,
+  }).then(canvas => new Promise(resolve => canvas.toBlob(resolve, 'image/png')));
+  card = { blob, fileName: `擲筊-${name}-${shareCard.fileDate(date)}.png` };
+  blob.then(ready => { if (card?.blob === blob) card.ready = ready; }, () => {});
+}
+
+async function shareBlob(blob, fileName) {
+  try {
+    await navigator.share({ files: [new File([blob], fileName, { type: 'image/png' })] });
+    return true;
+  } catch (error) {
+    // Closing the sheet is a choice; other failures (an expired tap, an in-app browser) fall back.
+    return error?.name === 'AbortError';
+  }
+}
+
+function downloadBlob(blob, fileName) {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = fileName;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 4000);
+}
+
+function showViewer(blob) {
+  if (viewerImage.src) URL.revokeObjectURL(viewerImage.src);
+  viewerImage.src = URL.createObjectURL(blob);
+  viewer.hidden = false;
+  requestAnimationFrame(() => viewer.classList.add('open'));
+}
+
+viewer.addEventListener('click', () => {
+  viewer.classList.remove('open');
+  setTimeout(() => { viewer.hidden = true; }, 400);
+});
+
+shareButton.addEventListener('click', async () => {
+  if (!card || sharing || casting) return;
+  const { ready, blob, fileName } = card;
+  sharing = true;
+  shareButton.disabled = true;
+  try {
+    const image = ready ?? await blob;
+    if (!image) return;
+    if (!canShareFiles) {
+      downloadBlob(image, fileName);
+    } else if (!(await shareBlob(image, fileName))) {
+      showViewer(image);
+    }
+  } finally {
+    sharing = false;
+    shareButton.disabled = casting;
+  }
+});
+
 async function toss(strength, exitHeight) {
-  if (casting || guide.open || meter.open) return;
+  if (casting || sharing || !viewer.hidden || guide.open || meter.open) return;
   casting = true;
+  card = undefined;
+  shareButton.disabled = true;
   readyToToss = false;
   quietSince = null;
   castButton.disabled = true;
@@ -263,7 +345,8 @@ async function toss(strength, exitHeight) {
   resultText.textContent = '擲筊中';
   resultText.classList.remove('standing');
 
-  const { name, description, holy, faces, standingIndex } = drawOutcome();
+  const outcome = drawOutcome();
+  const { name, description, holy, faces, standingIndex } = outcome;
   await cupStage.toss(faces, strength, standingIndex, exitHeight);
 
   const standing = standingIndex >= 0;
@@ -275,6 +358,9 @@ async function toss(strength, exitHeight) {
   castButton.textContent = '再擲一次';
   castButton.disabled = false;
   casting = false;
+  prepareCard(outcome);
+  shareButton.classList.add('ready');
+  shareButton.disabled = false;
 }
 
 if (!window.isSecureContext || !motionAPI) {
