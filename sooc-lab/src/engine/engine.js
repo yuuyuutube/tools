@@ -53,6 +53,14 @@ export class Engine {
     this.canvas.height = h;
   }
 
+  // Live camera frames: re-upload into the existing preview set; resize only when the size changes.
+  updateSource(source) {
+    const s = this.preview;
+    if (!s || s.w !== source.width || s.h !== source.height) { this.setSource(source); return true; }
+    uploadImage(this.gl, s.src, source);
+    return false;
+  }
+
   setSmallSource(source) {
     this.small = this._set('small', source.width, source.height);
     uploadImage(this.gl, this.small.src, source);

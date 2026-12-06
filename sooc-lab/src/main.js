@@ -17,7 +17,8 @@ const narrow = matchMedia('(max-width: 860px)');
 const coarse = matchMedia('(pointer: coarse)');
 
 const stage = $('stage'), frame = $('frame'), view = $('view'), divider = $('divider');
-const drop = $('drop'), tools = $('tools'), fileInput = $('file'), panel = $('panel'), overlay = $('overlay');
+const drop = $('drop'), liveUi = $('liveUi'), strip = $('strip'), video = $('video'), flipBtn = $('flip'), liveCam = $('liveCam');
+const tools = $('tools'), fileInput = $('file'), panel = $('panel'), overlay = $('overlay');
 const lutInput = $('lutFile');
 
 const state = {
@@ -30,16 +31,19 @@ const state = {
   photo: null, // { img, url, W, H, crop, name, date }
   lut: null,   // { name, amount } — custom .cube applied as pipeline step 3.5
   busy: false,
+  mode: 'start', // start | live | edit
+  facing: 'environment',
 };
+const hasCamera = !!navigator.mediaDevices?.getUserMedia;
 
 // ---------- engine ----------
 let engine;
 try {
   engine = new Engine(view);
 } catch {
-  drop.querySelector('.drop-title').textContent = '此瀏覽器不支援 WebGL2';
-  drop.querySelector('.drop-sub').textContent = '請改用最新版 Chrome、Safari、Edge 或 Firefox';
-  drop.disabled = true;
+  $('dropMsg').textContent = '此瀏覽器不支援 WebGL2，請改用最新版 Chrome、Safari、Edge 或 Firefox';
+  $('dropMsg').hidden = false;
+  $('startCam').disabled = $('startFile').disabled = true;
 }
 
 const camera = () => cameraById(state.cameraId);
@@ -52,8 +56,9 @@ const params = () => withLut(resolveParams(camera(), state.filterId, state.stren
 // Print finishing (Charmera frames / date imprint), drawn over the processed image.
 function overlayOpts() {
   const ids = controlsFor(camera(), state.filterId).filter((c) => c.overlay).map((c) => c.id);
-  if (!ids.length || !state.photo) return null;
-  return { frame: state.adjust.chFrame || 0, date: state.adjust.chDate ? state.photo.date : null };
+  if (!ids.length || state.mode === 'start') return null;
+  const date = state.mode === 'edit' && state.photo ? state.photo.date : new Date();
+  return { frame: state.adjust.chFrame || 0, date: state.adjust.chDate ? date : null };
 }
 function redrawOverlay() {
   const o = overlayOpts();
@@ -66,7 +71,7 @@ function redrawOverlay() {
 
 let raf = 0;
 function scheduleRender() {
-  if (!state.photo || raf) return;
+  if (state.mode !== 'edit' || !state.photo || raf) return;
   raf = requestAnimationFrame(() => {
     raf = 0;
     engine.render(params());
@@ -96,17 +101,7 @@ async function load(file) {
   progress(0.15);
   try {
     const { img, url, W, H } = await decodeFile(file);
-    if (state.photo) URL.revokeObjectURL(state.photo.url);
-    state.photo = { img, url, W, H, crop: null, name: (file.name || 'photo').replace(/\.[^.]+$/, ''), date: new Date(file.lastModified || Date.now()) };
-    applySource();
-    redrawOverlay();
-    frame.hidden = false;
-    tools.hidden = false;
-    drop.hidden = true;
-    fit();
-    engine.render(params());
-    engine.present(splitValue());
-    renderThumbs();
+    usePhoto({ img, url, W, H, name: (file.name || 'photo').replace(/\.[^.]+$/, ''), date: new Date(file.lastModified || Date.now()) });
   } catch (e) {
     toast(e.message === 'HEIC' ? '此瀏覽器無法讀取 HEIC，請先轉成 JPG 再上傳' : '無法讀取這個檔案');
   } finally {
@@ -116,10 +111,40 @@ async function load(file) {
   }
 }
 
+function usePhoto(ph) {
+  stopStream();
+  if (state.photo?.url) URL.revokeObjectURL(state.photo.url);
+  state.photo = { crop: null, ...ph };
+  showPhoto();
+}
+// (Re)load the current photo into the engine and show the editor.
+function showPhoto() {
+  state.photo.crop = null;
+  setMode('edit');
+  applySource();
+  redrawOverlay();
+  fit();
+  engine.render(params());
+  engine.present(splitValue());
+  renderThumbs();
+}
+
+function setMode(m) {
+  state.mode = m;
+  document.body.dataset.mode = m;
+  frame.hidden = m === 'start';
+  drop.hidden = m !== 'start';
+  tools.hidden = m !== 'edit';
+  liveUi.hidden = m !== 'live';
+  if (m !== 'edit' && state.compare) setCompare(false);
+  updateDownload();
+  fit();
+}
+
 // Preview + thumbnail sources for the current crop (aspect ratio is a camera setting on GFX).
 function applySource() {
   const ph = state.photo;
-  if (!ph) return;
+  if (!ph || state.mode !== 'edit') return false;
   const crop = cropFor(camera(), state.filterId, state.adjust, ph.W, ph.H);
   const key = crop.join(',');
   if (ph.crop && ph.crop.join(',') === key) return false;
@@ -138,8 +163,11 @@ function refreshSource() {
 }
 
 fileInput.addEventListener('change', () => { load(fileInput.files[0]); fileInput.value = ''; });
-drop.addEventListener('click', () => fileInput.click());
-drop.querySelector('.drop-ico').innerHTML = icon('open', 22);
+$('startCam').innerHTML = icon('camera', 30);
+$('startFile').innerHTML = icon('image', 22);
+$('startCam').addEventListener('click', () => startCamera());
+$('startFile').addEventListener('click', () => fileInput.click());
+if (!hasCamera) $('startCam').hidden = true;
 
 let dragDepth = 0;
 window.addEventListener('dragenter', (e) => { e.preventDefault(); dragDepth++; stage.classList.add('dragover'); });
@@ -162,9 +190,13 @@ window.addEventListener('paste', (e) => {
 
 // ---------- stage fit ----------
 function fit() {
-  if (!state.photo) return;
+  if (state.mode === 'start') return;
   const r = stage.getBoundingClientRect();
-  const pad = narrow.matches ? { t: 48, r: 16, b: 18, l: 16 } : { t: 64, r: 64, b: 78, l: 64 };
+  let pad;
+  if (state.mode === 'live') {
+    const b = liveUi.querySelector('.live-bottom').offsetHeight;
+    pad = narrow.matches ? { t: 56, r: 0, b: b + 6, l: 0 } : { t: 64, r: 64, b: b + 12, l: 64 };
+  } else pad = narrow.matches ? { t: 48, r: 16, b: 18, l: 16 } : { t: 64, r: 64, b: 78, l: 64 };
   const aw = Math.max(40, r.width - pad.l - pad.r), ah = Math.max(40, r.height - pad.t - pad.b);
   const ar = view.width / view.height;
   let w = aw, hh = aw / ar;
@@ -223,14 +255,19 @@ frame.addEventListener('pointermove', (e) => {
     state.splitPos = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
     placeDivider();
     engine.present(splitValue());
-  } else if (!holding && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 8) {
+  } else if (!holding && !press.moved && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 8) {
     clearTimeout(press.timer);
-    press = null;
+    press.moved = true;
   }
 });
-const release = () => {
+const release = (e) => {
   if (!press) return;
   clearTimeout(press.timer);
+  // live view: a horizontal swipe steps through looks, like story filters
+  if (e.type === 'pointerup' && press.mode === 'hold' && press.moved && !holding && state.mode === 'live') {
+    const dx = e.clientX - press.x, dy = e.clientY - press.y;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) stepFilter(dx < 0 ? 1 : -1);
+  }
   press = null;
   setHold(false);
 };
@@ -249,6 +286,8 @@ function toolBtn(name, label, onClick, extra = '') {
   tools.append(b);
   return b;
 }
+const camTool = toolBtn('camera', '相機', () => startCamera());
+if (!hasCamera) camTool.hidden = true;
 toolBtn('open', '更換照片', () => fileInput.click());
 const compareBtn = toolBtn('compare', '前後對比', () => setCompare(!state.compare));
 compareBtn.setAttribute('aria-pressed', 'false');
@@ -293,7 +332,7 @@ placeLegal();
 const dlLabel = dlBtn.querySelector('.dl-label');
 
 function updateDownload() {
-  const off = !state.photo || state.busy;
+  const off = !state.photo || state.busy || state.mode !== 'edit';
   dlBtn.disabled = off;
   mobileDl.disabled = off;
   dlBtn.classList.toggle('working', state.busy && !!state.photo);
@@ -304,13 +343,17 @@ function renderCamera() {
   const c = camera();
   camBtn.innerHTML = `<span class="cam-name">${c.name}</span><span class="cam-meta">${c.focal ? `<span>${c.focal}</span>` : ''}${icon('chevron', 16)}</span>`;
   camBtn.setAttribute('aria-label', `相機：${c.name}，點選更換`);
+  liveCam.innerHTML = `<span>${c.name}</span>${icon('chevron', 16)}`;
+  liveCam.setAttribute('aria-label', `相機：${c.name}，點選更換`);
 }
 
 const thumbCanvases = new Map();
+const stripCanvases = new Map();
 function renderLooks() {
   looks.innerHTML = '';
   thumbCanvases.clear();
   const c = camera();
+  renderStrip();
   const groups = c.groups || [[null, c.filters.length]];
   let i = 0;
   for (const [title, n] of groups) {
@@ -339,13 +382,61 @@ function renderLooks() {
 }
 
 function renderThumbs() {
-  if (!state.photo) return;
+  if (!engine?.small || state.mode === 'start') return;
   const c = camera();
   for (const [id, cv] of thumbCanvases) {
     const data = engine.renderSmall(withLut(resolveParams(c, id, 1, {})));
     cv.getContext('2d').putImageData(data, 0, 0);
     cv.classList.add('ready');
+    const sc = stripCanvases.get(id);
+    if (sc) { sc.getContext('2d').putImageData(data, 0, 0); sc.classList.add('ready'); }
   }
+}
+
+// ---------- live look strip (story-style ring around the shutter) ----------
+function renderStrip() {
+  strip.innerHTML = '';
+  stripCanvases.clear();
+  for (const id of camera().filters) {
+    const f = filterById(id);
+    const b = h('button', 'strip-item');
+    b.type = 'button';
+    b.dataset.id = id;
+    b.setAttribute('aria-label', f.name);
+    b.setAttribute('aria-pressed', String(id === state.filterId));
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 192;
+    b.append(cv);
+    b.addEventListener('click', () => (id === state.filterId ? capture() : selectFilter(id)));
+    strip.append(b);
+    stripCanvases.set(id, cv);
+  }
+  $('liveName').textContent = filterById(state.filterId).name;
+  centerStrip(false);
+}
+function centerStrip(smooth) {
+  const b = strip.querySelector(`[data-id="${CSS.escape(state.filterId)}"]`);
+  if (!b || !strip.clientWidth) return;
+  strip.scrollTo({ left: b.offsetLeft + b.offsetWidth / 2 - strip.clientWidth / 2, behavior: smooth ? 'smooth' : 'instant' });
+}
+let stripRaf = 0;
+strip.addEventListener('scroll', () => {
+  if (stripRaf) return;
+  stripRaf = requestAnimationFrame(() => {
+    stripRaf = 0;
+    const mid = strip.scrollLeft + strip.clientWidth / 2;
+    let best = null, bd = Infinity;
+    for (const b of strip.children) {
+      const d = Math.abs(b.offsetLeft + b.offsetWidth / 2 - mid);
+      if (d < bd) { bd = d; best = b; }
+    }
+    if (best && best.dataset.id !== state.filterId) selectFilter(best.dataset.id, true);
+  });
+}, { passive: true });
+function stepFilter(dir) {
+  const list = camera().filters;
+  const i = list.indexOf(state.filterId) + dir;
+  if (i >= 0 && i < list.length) selectFilter(list[i]);
 }
 
 let ctlRefs = [];
@@ -446,7 +537,7 @@ resetBtn.addEventListener('click', () => {
   scheduleRender();
 });
 
-function selectFilter(id) {
+function selectFilter(id, fromStrip = false) {
   if (id === state.filterId) return;
   state.filterId = id;
   // keep only adjustments this filter still offers
@@ -455,8 +546,11 @@ function selectFilter(id) {
   for (const b of looks.querySelectorAll('.look')) {
     const on = b.dataset.id === id;
     b.setAttribute('aria-pressed', String(on));
-    if (on && narrow.matches) b.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+    if (on && narrow.matches && state.mode === 'edit') b.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
   }
+  for (const b of strip.children) b.setAttribute('aria-pressed', String(b.dataset.id === id));
+  $('liveName').textContent = filterById(id).name;
+  if (!fromStrip) centerStrip(true);
   renderAdjust();
   redrawOverlay();
   scheduleRender();
@@ -479,9 +573,10 @@ function selectCamera(id) {
 }
 
 // camera sheet
-let sheet = null, scrim = null;
-function openSheet() {
+let sheet = null, scrim = null, sheetOpener = camBtn;
+function openSheet(e) {
   if (sheet) return;
+  sheetOpener = e?.currentTarget || camBtn;
   scrim = h('div', 'scrim');
   scrim.addEventListener('click', closeSheet);
   sheet = h('div', 'sheet');
@@ -504,7 +599,7 @@ function openSheet() {
   }
   sheet.append(head, list);
   document.body.append(scrim);
-  (narrow.matches ? document.body : panel).append(sheet);
+  (narrow.matches || state.mode === 'live' && sheetOpener === liveCam ? document.body : panel).append(sheet);
   list.querySelector('[aria-current="true"]')?.focus({ preventScroll: true });
 }
 function closeSheet() {
@@ -516,10 +611,116 @@ function closeSheet() {
   const done = () => { s.remove(); sc.remove(); };
   s.addEventListener('animationend', done, { once: true });
   setTimeout(done, 400);
-  camBtn.focus({ preventScroll: true });
+  sheetOpener.focus({ preventScroll: true });
 }
 camBtn.addEventListener('click', openSheet);
-window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+liveCam.addEventListener('click', openSheet);
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeSheet();
+  if (state.mode !== 'live' || sheet || e.target.closest?.('.panel')) return;
+  if (e.code === 'Space') { e.preventDefault(); capture(); }
+  else if (e.key === 'ArrowRight') stepFilter(1);
+  else if (e.key === 'ArrowLeft') stepFilter(-1);
+});
+
+// ---------- live camera ----------
+let stream = null, mirror = false, camBusy = false, resumeLive = false, lastSmall = 0;
+const liveCanvas = document.createElement('canvas');
+const liveCtx = liveCanvas.getContext('2d');
+
+function stopStream() {
+  if (stream) for (const t of stream.getTracks()) t.stop();
+  stream = null;
+  video.srcObject = null;
+}
+
+async function startCamera(facing = state.facing) {
+  if (!engine || !hasCamera || camBusy) return;
+  camBusy = true;
+  try {
+    stopStream();
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: { facingMode: { ideal: facing }, width: { ideal: 2560 }, height: { ideal: 1920 } },
+    });
+    state.facing = facing;
+    video.srcObject = stream;
+    await video.play();
+    const st = stream.getVideoTracks()[0].getSettings();
+    mirror = st.facingMode ? st.facingMode === 'user' : !coarse.matches;
+    lastSmall = 0;
+    setMode('live');
+    centerStrip(false);
+    redrawOverlay();
+    tick();
+    updateFlip();
+  } catch (e) {
+    stopStream();
+    toast(e?.name === 'NotAllowedError' ? '無法使用相機：未取得權限' : '找不到可用的相機');
+    if (state.mode === 'live') state.photo ? showPhoto() : setMode('start');
+  } finally {
+    camBusy = false;
+  }
+}
+
+async function updateFlip() {
+  let n = 0;
+  try { n = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput').length; } catch {}
+  flipBtn.classList.toggle('off', n < 2);
+}
+
+function tick() {
+  if (state.mode !== 'live' || !stream) return;
+  if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(tick);
+  else requestAnimationFrame(tick);
+  const vw = video.videoWidth, vh = video.videoHeight;
+  if (video.readyState < 2 || !vw) return;
+  const [cx, cy, cw, ch] = cropFor(camera(), state.filterId, state.adjust, vw, vh);
+  const s = Math.min(1, (coarse.matches ? 960 : 1280) / Math.max(cw, ch));
+  const w = Math.max(1, Math.round(cw * s)), hh = Math.max(1, Math.round(ch * s));
+  if (liveCanvas.width !== w || liveCanvas.height !== hh) { liveCanvas.width = w; liveCanvas.height = hh; }
+  liveCtx.setTransform(mirror ? -1 : 1, 0, 0, 1, mirror ? w : 0, 0);
+  liveCtx.drawImage(video, cx, cy, cw, ch, 0, 0, w, hh);
+  if (engine.updateSource(liveCanvas)) { fit(); redrawOverlay(); }
+  const now = performance.now();
+  if (now - lastSmall > 1500) {
+    lastSmall = now;
+    engine.setSmallSource(squareCrop(liveCanvas, w, hh, 192));
+    renderThumbs();
+  }
+  engine.render(params());
+  engine.present(splitValue());
+}
+
+function capture() {
+  if (state.mode !== 'live' || !video.videoWidth) return;
+  const W = video.videoWidth, H = video.videoHeight;
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const g = c.getContext('2d');
+  if (mirror) g.setTransform(-1, 0, 0, 1, W, 0);
+  g.drawImage(video, 0, 0, W, H);
+  const fl = $('flash');
+  fl.classList.remove('on');
+  void fl.offsetWidth;
+  fl.classList.add('on');
+  const d = new Date();
+  const p2 = (n) => String(n).padStart(2, '0');
+  const name = `SOOC_${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}`;
+  usePhoto({ img: c, url: null, W, H, name, date: d });
+}
+
+$('shutter').addEventListener('click', capture);
+$('liveFile').innerHTML = icon('image', 22);
+$('liveFile').addEventListener('click', () => fileInput.click());
+flipBtn.innerHTML = icon('flip', 22);
+flipBtn.addEventListener('click', () => startCamera(state.facing === 'user' ? 'environment' : 'user'));
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && state.mode === 'live' && stream) { stopStream(); resumeLive = true; }
+  else if (!document.hidden && resumeLive) { resumeLive = false; if (state.mode === 'live') startCamera(); }
+});
 
 // ---------- download ----------
 function fileName() {
@@ -565,7 +766,14 @@ async function download() {
 
 // ---------- init ----------
 if (import.meta.env.DEV) window.__sooc = { engine, state, params };
+setMode('start');
 renderCamera();
 renderLooks();
 renderAdjust();
 updateDownload();
+// Reopen the viewfinder straight away when the camera is already allowed.
+if (hasCamera && engine) {
+  navigator.permissions?.query({ name: 'camera' })
+    .then((r) => { if (r.state === 'granted' && state.mode === 'start') startCamera(); })
+    .catch(() => {});
+}

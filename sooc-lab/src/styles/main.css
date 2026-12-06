@@ -10,6 +10,8 @@
   --font: "Helvetica Neue", Helvetica, Arial, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
   --ease: cubic-bezier(.2, .7, .2, 1);
   --panel-w: 360px;
+  --paper: #fbfaf6;
+  --dot-shadow: 0 1px 2px rgba(20, 20, 19, .08), 0 10px 24px -14px rgba(20, 20, 19, .5);
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -22,6 +24,8 @@
     --line: #262624;
     --line-2: #3a3936;
     --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 24px 48px -28px rgba(0, 0, 0, .9);
+    --paper: #262624;
+    --dot-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 10px 24px -14px rgba(0, 0, 0, .9);
     color-scheme: dark;
   }
 }
@@ -64,12 +68,14 @@ canvas, img, svg { display: block; -webkit-user-drag: none; }
 .grip { position: absolute; top: 50%; left: 0; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: rgba(255, 255, 255, .94); color: #141413; display: grid; place-items: center; box-shadow: 0 2px 10px rgba(0, 0, 0, .18); }
 .tag { position: absolute; top: 12px; left: 12px; padding: 4px 9px; font-size: 10.5px; letter-spacing: .12em; color: #fff; background: rgba(20, 20, 19, .55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-radius: 999px; pointer-events: none; }
 
-.drop { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--ink); transition: background .3s var(--ease); }
-.drop-ico { width: 64px; height: 64px; border: 1px solid var(--line-2); border-radius: 50%; display: grid; place-items: center; margin-bottom: 10px; color: var(--ink-2); transition: transform .4s var(--ease), border-color .3s; }
-.drop-title { font-size: 15px; letter-spacing: .04em; }
-.drop-sub { font-size: 11px; color: var(--ink-3); letter-spacing: .06em; }
-.drop:hover .drop-ico { transform: scale(1.06); border-color: var(--ink-2); }
-.stage.dragover .drop-ico, .stage.dragover .frame { transform: scale(1.03); }
+.drop { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 22px; }
+.start-btn { width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; background: var(--paper); color: var(--ink); box-shadow: var(--dot-shadow); transition: transform .3s var(--ease), box-shadow .3s; }
+.start-btn.start-cam { width: 92px; height: 92px; }
+.start-btn:hover { transform: scale(1.05); }
+.start-btn:active { transform: scale(.94); }
+.start-btn:disabled { opacity: .3; transform: none; }
+.drop-msg { position: absolute; left: 24px; right: 24px; bottom: 40px; text-align: center; font-size: 12px; color: var(--ink-2); }
+.stage.dragover .start-btn, .stage.dragover .frame { transform: scale(1.03); }
 .stage.dragover::after { content: ""; position: absolute; inset: 14px; border: 1px solid var(--ink-2); pointer-events: none; }
 
 .tools { position: absolute; left: 22px; bottom: 18px; display: flex; gap: 4px; }
@@ -186,6 +192,49 @@ canvas, img, svg { display: block; -webkit-user-drag: none; }
   .sheet-head { padding: 16px 8px 6px 16px; }
   .sheet-list { padding: 0 16px calc(20px + env(safe-area-inset-bottom)); }
   .toast { bottom: 14px; }
+}
+
+
+/* ---------- live viewfinder ---------- */
+body[data-mode="live"] .frame { touch-action: none; }
+body[data-mode="live"] .panel-foot { display: none; }
+.live-ui { position: absolute; inset: 0; pointer-events: none; }
+.live-ui > *, .live-bottom > * { pointer-events: auto; }
+.live-cam { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); display: none; align-items: center; gap: 4px; height: 34px; padding: 0 10px 0 16px; border-radius: 999px; background: var(--paper); box-shadow: var(--dot-shadow); font-size: 13px; white-space: nowrap; max-width: calc(100% - 32px); }
+.live-cam span { overflow: hidden; text-overflow: ellipsis; }
+.live-cam .ico { color: var(--ink-2); }
+.live-cam:active { transform: translateX(-50%) scale(.96); }
+.live-bottom { position: absolute; left: 0; right: 0; bottom: 18px; pointer-events: none; }
+.live-name { display: none; height: 18px; text-align: center; font-size: 11.5px; color: var(--ink-2); letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 24px; }
+.strip-wrap { display: none; position: relative; height: 92px; }
+.strip { position: relative; height: 100%; display: flex; align-items: center; gap: 14px; padding: 0 calc(50% - 28px); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.strip::-webkit-scrollbar { display: none; }
+.strip-item { flex: 0 0 56px; height: 56px; border-radius: 50%; overflow: hidden; background: var(--mat); scroll-snap-align: center; transition: transform .25s var(--ease); }
+.strip-item canvas { width: 100%; height: 100%; opacity: 0; transition: opacity .35s var(--ease); }
+.strip-item canvas.ready { opacity: 1; }
+.strip-item:active { transform: scale(.92); }
+.ring { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; margin: -38px 0 0 -38px; border-radius: 50%; border: 3px solid var(--ink); pointer-events: none; }
+.live-row { display: flex; align-items: center; justify-content: center; gap: 40px; height: 72px; }
+.live-btn { width: 48px; height: 48px; color: var(--ink); }
+.live-btn.off { visibility: hidden; }
+.shutter { position: relative; width: 68px; height: 68px; border-radius: 50%; border: 3px solid var(--ink); transition: transform .2s var(--ease); }
+.shutter::after { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--ink); transition: transform .2s var(--ease); }
+.shutter:hover::after { transform: scale(.94); }
+.shutter:active { transform: scale(.92); }
+.flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 4; }
+.flash.on { animation: flash .45s var(--ease); }
+@keyframes flash { 0% { opacity: .85; } 100% { opacity: 0; } }
+video { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+@media (max-width: 860px) {
+  body[data-mode="live"] { overflow: hidden; }
+  body[data-mode="live"] .stage { position: fixed; inset: 0; height: auto; z-index: 5; border-bottom: 0; }
+  body[data-mode="live"] .panel, body[data-mode="live"] .mark { display: none; }
+  .live-cam { display: inline-flex; top: calc(10px + env(safe-area-inset-top)); }
+  .live-bottom { bottom: 0; padding-bottom: env(safe-area-inset-bottom); }
+  .live-name, .strip-wrap { display: block; }
+  .live-row { height: 64px; justify-content: space-between; padding: 0 20px; }
+  .live-row .shutter { visibility: hidden; width: 0; border: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
