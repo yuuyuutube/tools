@@ -3,6 +3,8 @@ const P = {
   open: '<rect x="4" y="4" width="16" height="16" rx="1.5"/><path d="M12 8.5v7M8.5 12h7"/>',
   download: '<path d="M12 4.5v10M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/>',
   compare: '<rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/><path d="M12 3v18"/>',
+  left: '<path d="m14 6.5-5.5 5.5 5.5 5.5"/>',
+  right: '<path d="m10 6.5 5.5 5.5-5.5 5.5"/>',
   chevron: '<path d="m7.5 10 4.5 4.5 4.5-4.5"/>',
   reset: '<path d="M5 12a7 7 0 1 0 2.05-4.95M5 5v3.5h3.5"/>',
   close: '<path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/>',

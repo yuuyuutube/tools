@@ -32,6 +32,7 @@ const state = {
   lut: null,   // { name, amount } — custom .cube applied as pipeline step 3.5
   busy: false,
   mode: 'start', // start | live | edit
+  source: null, // 'camera' locks camera + look after the shot, 'file' keeps them open
   facing: 'environment',
 };
 const hasCamera = !!navigator.mediaDevices?.getUserMedia;
@@ -101,7 +102,7 @@ async function load(file) {
   progress(0.15);
   try {
     const { img, url, W, H } = await decodeFile(file);
-    usePhoto({ img, url, W, H, name: (file.name || 'photo').replace(/\.[^.]+$/, ''), date: new Date(file.lastModified || Date.now()) });
+    usePhoto({ img, url, W, H, name: (file.name || 'photo').replace(/\.[^.]+$/, ''), date: new Date(file.lastModified || Date.now()) }, 'file');
   } catch (e) {
     toast(e.message === 'HEIC' ? '此瀏覽器無法讀取 HEIC，請先轉成 JPG 再上傳' : '無法讀取這個檔案');
   } finally {
@@ -111,8 +112,9 @@ async function load(file) {
   }
 }
 
-function usePhoto(ph) {
+function usePhoto(ph, source) {
   stopStream();
+  state.source = source;
   if (state.photo?.url) URL.revokeObjectURL(state.photo.url);
   state.photo = { crop: null, ...ph };
   showPhoto();
@@ -137,6 +139,7 @@ function setMode(m) {
   tools.hidden = m !== 'edit';
   liveUi.hidden = m !== 'live';
   if (m !== 'edit' && state.compare) setCompare(false);
+  renderLock();
   updateDownload();
   fit();
 }
@@ -294,39 +297,48 @@ compareBtn.setAttribute('aria-pressed', 'false');
 const mobileDl = toolBtn('download', '下載', () => download(), 'mobile-only');
 
 // ---------- panel ----------
-const scroll = h('div', 'panel-scroll');
+// camera / looks (only the look list scrolls, inside itself) / one adjustment at a time / download
 const foot = h('div', 'panel-foot');
-panel.append(scroll, foot);
 
-const secCamera = h('section', 'section');
+const secCamera = h('section', 'section sec-camera');
 const camBtn = h('button', 'cam-btn');
 camBtn.type = 'button';
 camBtn.setAttribute('aria-haspopup', 'dialog');
-secCamera.append(h('div', 'label', '<span>相機</span>'), camBtn);
+// shot with the camera: camera + look were chosen in the viewfinder and stay fixed
+const lockInfo = h('div', 'cam-lock');
+lockInfo.hidden = true;
+secCamera.append(h('div', 'label', '<span>相機</span>'), camBtn, lockInfo);
 
-const secLooks = h('section', 'section');
+const secLooks = h('section', 'section sec-looks');
 const looks = h('div', 'looks-wrap');
 secLooks.append(h('div', 'label', '<span>風格</span>'), looks);
 
-const secAdjust = h('section', 'section');
-const adjustLabel = h('div', 'label', '<span>調整</span>');
-const resetBtn = h('button', 'icon-btn', icon('reset', 16));
-resetBtn.type = 'button';
-resetBtn.title = '全部重設';
-resetBtn.setAttribute('aria-label', '全部重設');
-adjustLabel.append(resetBtn);
-const adjustBody = h('div');
-secAdjust.append(adjustLabel, adjustBody);
+const secAdjust = h('section', 'section sec-adjust');
+const navBtn = (name, label) => {
+  const b = h('button', 'icon-btn', icon(name, 16));
+  b.type = 'button';
+  b.title = label;
+  b.setAttribute('aria-label', label);
+  return b;
+};
+const prevBtn = navBtn('left', '上一項');
+const nextBtn = navBtn('right', '下一項');
+const resetBtn = navBtn('reset', '全部重設');
+const dots = h('div', 'adj-dots');
+const adjNav = h('div', 'adj-nav');
+adjNav.append(prevBtn, dots, nextBtn, h('span', 'adj-gap'), resetBtn);
+const pages = h('div', 'adj-pages');
+secAdjust.append(adjNav, pages);
 
-scroll.append(secCamera, secLooks, secAdjust);
+panel.append(secCamera, secLooks, secAdjust, foot);
 
 const dlBtn = h('button', 'btn-primary', `${icon('download', 18)}<span class="dl-label">下載</span>`);
 dlBtn.type = 'button';
 dlBtn.addEventListener('click', () => download());
 const legal = h('p', 'legal', '本站為非官方趣味致敬作品，與各相機品牌無關，濾鏡效果為模擬詮釋。');
 foot.append(dlBtn);
-// desktop: under the download button; phone: at the end of the page so the sticky bar stays slim
-function placeLegal() { (narrow.matches ? scroll : foot).append(legal); }
+// desktop: under the download button; phone: on the start screen so the editor stays one screen tall
+function placeLegal() { (narrow.matches ? drop : foot).append(legal); }
 narrow.addEventListener('change', placeLegal);
 placeLegal();
 const dlLabel = dlBtn.querySelector('.dl-label');
@@ -344,6 +356,7 @@ function renderCamera() {
   camBtn.innerHTML = `<span class="cam-name">${c.name}</span><span class="cam-meta">${c.focal ? `<span>${c.focal}</span>` : ''}${icon('chevron', 16)}</span>`;
   camBtn.setAttribute('aria-label', `相機：${c.name}，點選更換`);
   liveCam.innerHTML = `<span>${c.name}</span>${icon('chevron', 16)}`;
+  renderLock();
   liveCam.setAttribute('aria-label', `相機：${c.name}，點選更換`);
 }
 
@@ -439,15 +452,40 @@ function stepFilter(dir) {
   if (i >= 0 && i < list.length) selectFilter(list[i]);
 }
 
-let ctlRefs = [];
+function renderLock() {
+  const locked = state.mode === 'edit' && state.source === 'camera';
+  camBtn.hidden = locked;
+  lockInfo.hidden = !locked;
+  secLooks.hidden = locked;
+  panel.classList.toggle('locked', locked);
+  if (locked) lockInfo.innerHTML = `<span class="cam-name">${camera().name}</span><span class="lock-look">${filterById(state.filterId).name}</span>`;
+}
+
+// ---------- adjustments: one page per control, swipe / arrows / dots ----------
+let pageIds = [], pageIdx = 0;
 function renderAdjust() {
-  adjustBody.innerHTML = '';
-  ctlRefs = [];
+  const keep = pageIds[pageIdx];
+  pages.innerHTML = '';
+  dots.innerHTML = '';
+  pageIds = [];
+  const add = (id, el, label) => {
+    const pg = h('div', 'adj-page');
+    pg.append(el);
+    pages.append(pg);
+    const d = h('button', 'adj-dot');
+    d.type = 'button';
+    d.title = label;
+    d.setAttribute('aria-label', label);
+    const i = pageIds.length;
+    d.addEventListener('click', () => goPage(i));
+    dots.append(d);
+    pageIds.push(id);
+  };
   const strength = slider({
     label: '濾鏡強度', min: 0, max: 100, step: 1, value: state.strength, def: 100, suffix: '%',
     onInput: (v) => { state.strength = v; updateReset(); scheduleRender(); },
   });
-  adjustBody.append(strength.el);
+  add('strength', strength.el, '濾鏡強度');
   const defaults = filterDefaults(camera(), state.filterId);
   for (const c of controlsFor(camera(), state.filterId)) {
     if (c.type === 'slider') {
@@ -455,7 +493,7 @@ function renderAdjust() {
         label: c.label, min: c.min, max: c.max, step: c.step, value: state.adjust[c.id] ?? 0, def: 0,
         onInput: (v) => { if (v === 0) delete state.adjust[c.id]; else state.adjust[c.id] = v; updateReset(); scheduleRender(); },
       });
-      adjustBody.append(s.el);
+      add(c.id, s.el, c.label);
     } else {
       const def = c.from(defaults);
       const s = segment({
@@ -469,12 +507,52 @@ function renderAdjust() {
           updateReset(); scheduleRender();
         },
       });
-      adjustBody.append(s.el);
+      add(c.id, s.el, c.label);
     }
   }
-  adjustBody.append(lutBlock(camera().id === 'panasonic-lumix-l10' ? 'REAL TIME LUT' : 'LUT'));
+  add('lut', lutBlock(camera().id === 'panasonic-lumix-l10' ? 'REAL TIME LUT' : 'LUT'), 'LUT');
+  pageIdx = Math.max(0, pageIds.indexOf(keep));
+  pages.scrollLeft = pageIdx * pages.clientWidth;
+  paintNav();
   updateReset();
 }
+function goPage(i, smooth = true) {
+  i = Math.max(0, Math.min(pageIds.length - 1, i));
+  pages.scrollTo({ left: i * pages.clientWidth, behavior: smooth ? 'smooth' : 'instant' });
+  if (!smooth || !pages.clientWidth) { pageIdx = i; paintNav(); }
+}
+function paintNav() {
+  [...dots.children].forEach((d, i) => d.setAttribute('aria-current', String(i === pageIdx)));
+  prevBtn.disabled = pageIdx <= 0;
+  nextBtn.disabled = pageIdx >= pageIds.length - 1;
+}
+pages.addEventListener('scroll', () => {
+  if (!pages.clientWidth) return;
+  const i = Math.round(pages.scrollLeft / pages.clientWidth);
+  if (i !== pageIdx) { pageIdx = i; paintNav(); }
+}, { passive: true });
+new ResizeObserver(() => { if (pages.clientWidth) pages.scrollLeft = pageIdx * pages.clientWidth; }).observe(pages);
+prevBtn.addEventListener('click', () => goPage(pageIdx - 1));
+nextBtn.addEventListener('click', () => goPage(pageIdx + 1));
+// mouse users: drag the page sideways like a touch swipe (sliders and buttons keep their own drags)
+let pageDrag = null;
+pages.addEventListener('pointerdown', (e) => {
+  if (e.pointerType !== 'mouse' || e.button > 0 || e.target.closest('.track, button')) return;
+  pageDrag = { x: e.clientX, left: pages.scrollLeft, id: e.pointerId };
+});
+window.addEventListener('pointermove', (e) => {
+  if (!pageDrag || e.pointerId !== pageDrag.id) return;
+  pages.style.scrollSnapType = 'none';
+  pages.scrollLeft = pageDrag.left - (e.clientX - pageDrag.x);
+});
+window.addEventListener('pointerup', (e) => {
+  if (!pageDrag || e.pointerId !== pageDrag.id) return;
+  const dx = e.clientX - pageDrag.x;
+  pageDrag = null;
+  pages.style.scrollSnapType = '';
+  if (Math.abs(dx) > 30) goPage(pageIdx + (dx < 0 ? 1 : -1) * (Math.round(Math.abs(dx) / pages.clientWidth) || 1));
+  else goPage(pageIdx);
+});
 
 function lutBlock(title) {
   const box = h('div', 'ctl lut');
@@ -527,6 +605,8 @@ lutInput.addEventListener('change', () => { loadLut(lutInput.files[0]); lutInput
 
 function updateReset() {
   resetBtn.disabled = state.strength === 100 && Object.keys(state.adjust).length === 0;
+  const changed = (id) => (id === 'strength' ? state.strength !== 100 : id === 'lut' ? !!state.lut : state.adjust[id] !== undefined);
+  [...dots.children].forEach((d, i) => d.classList.toggle('changed', changed(pageIds[i])));
 }
 resetBtn.addEventListener('click', () => {
   state.strength = 100;
@@ -708,7 +788,7 @@ function capture() {
   const d = new Date();
   const p2 = (n) => String(n).padStart(2, '0');
   const name = `SOOC_${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}_${p2(d.getHours())}${p2(d.getMinutes())}${p2(d.getSeconds())}`;
-  usePhoto({ img: c, url: null, W, H, name, date: d });
+  usePhoto({ img: c, url: null, W, H, name, date: d }, 'camera');
 }
 
 $('shutter').addEventListener('click', capture);
