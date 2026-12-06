@@ -321,12 +321,10 @@ const navBtn = (name, label) => {
   b.setAttribute('aria-label', label);
   return b;
 };
-const prevBtn = navBtn('left', '上一項');
-const nextBtn = navBtn('right', '下一項');
 const resetBtn = navBtn('reset', '全部重設');
-const dots = h('div', 'adj-dots');
+const dots = h('div', 'adj-tabs');
 const adjNav = h('div', 'adj-nav');
-adjNav.append(prevBtn, dots, nextBtn, h('span', 'adj-gap'), resetBtn);
+adjNav.append(dots, resetBtn);
 const pages = h('div', 'adj-pages');
 secAdjust.append(adjNav, pages);
 
@@ -461,7 +459,7 @@ function renderLock() {
   if (locked) lockInfo.innerHTML = `<span class="cam-name">${camera().name}</span><span class="lock-look">${filterById(state.filterId).name}</span>`;
 }
 
-// ---------- adjustments: one page per control, swipe / arrows / dots ----------
+// ---------- adjustments: one control at a time, picked from a row of name tabs (no swipe paging, so slider drags never turn the page) ----------
 let pageIds = [], pageIdx = 0;
 function renderAdjust() {
   const keep = pageIds[pageIdx];
@@ -472,10 +470,8 @@ function renderAdjust() {
     const pg = h('div', 'adj-page');
     pg.append(el);
     pages.append(pg);
-    const d = h('button', 'adj-dot');
+    const d = h('button', 'adj-tab', `<span>${label}</span>`);
     d.type = 'button';
-    d.title = label;
-    d.setAttribute('aria-label', label);
     const i = pageIds.length;
     d.addEventListener('click', () => goPage(i));
     dots.append(d);
@@ -512,47 +508,19 @@ function renderAdjust() {
   }
   add('lut', lutBlock(camera().id === 'panasonic-lumix-l10' ? 'REAL TIME LUT' : 'LUT'), 'LUT');
   pageIdx = Math.max(0, pageIds.indexOf(keep));
-  pages.scrollLeft = pageIdx * pages.clientWidth;
   paintNav();
   updateReset();
 }
-function goPage(i, smooth = true) {
-  i = Math.max(0, Math.min(pageIds.length - 1, i));
-  pages.scrollTo({ left: i * pages.clientWidth, behavior: smooth ? 'smooth' : 'instant' });
-  if (!smooth || !pages.clientWidth) { pageIdx = i; paintNav(); }
+function goPage(i) {
+  pageIdx = Math.max(0, Math.min(pageIds.length - 1, i));
+  paintNav();
 }
 function paintNav() {
+  [...pages.children].forEach((pg, i) => { pg.hidden = i !== pageIdx; });
   [...dots.children].forEach((d, i) => d.setAttribute('aria-current', String(i === pageIdx)));
-  prevBtn.disabled = pageIdx <= 0;
-  nextBtn.disabled = pageIdx >= pageIds.length - 1;
+  const t = dots.children[pageIdx];
+  if (t) dots.scrollTo({ left: t.offsetLeft - (dots.clientWidth - t.offsetWidth) / 2, behavior: 'smooth' });
 }
-pages.addEventListener('scroll', () => {
-  if (!pages.clientWidth) return;
-  const i = Math.round(pages.scrollLeft / pages.clientWidth);
-  if (i !== pageIdx) { pageIdx = i; paintNav(); }
-}, { passive: true });
-new ResizeObserver(() => { if (pages.clientWidth) pages.scrollLeft = pageIdx * pages.clientWidth; }).observe(pages);
-prevBtn.addEventListener('click', () => goPage(pageIdx - 1));
-nextBtn.addEventListener('click', () => goPage(pageIdx + 1));
-// mouse users: drag the page sideways like a touch swipe (sliders and buttons keep their own drags)
-let pageDrag = null;
-pages.addEventListener('pointerdown', (e) => {
-  if (e.pointerType !== 'mouse' || e.button > 0 || e.target.closest('.track, button')) return;
-  pageDrag = { x: e.clientX, left: pages.scrollLeft, id: e.pointerId };
-});
-window.addEventListener('pointermove', (e) => {
-  if (!pageDrag || e.pointerId !== pageDrag.id) return;
-  pages.style.scrollSnapType = 'none';
-  pages.scrollLeft = pageDrag.left - (e.clientX - pageDrag.x);
-});
-window.addEventListener('pointerup', (e) => {
-  if (!pageDrag || e.pointerId !== pageDrag.id) return;
-  const dx = e.clientX - pageDrag.x;
-  pageDrag = null;
-  pages.style.scrollSnapType = '';
-  if (Math.abs(dx) > 30) goPage(pageIdx + (dx < 0 ? 1 : -1) * (Math.round(Math.abs(dx) / pages.clientWidth) || 1));
-  else goPage(pageIdx);
-});
 
 function lutBlock(title) {
   const box = h('div', 'ctl lut');

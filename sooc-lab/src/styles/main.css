@@ -106,18 +106,17 @@ canvas, img, svg { display: block; -webkit-user-drag: none; }
 .lock-look { font-size: 12px; color: var(--ink-2); text-align: right; }
 
 /* one adjustment at a time */
-.adj-nav { display: flex; align-items: center; gap: 2px; height: 32px; margin: 0 -8px 2px; }
-.adj-gap { flex: 1; }
-.adj-dots { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; min-width: 0; }
-.adj-dot { width: 14px; height: 22px; display: grid; place-items: center; }
-.adj-dot::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--line-2); transition: background .2s, transform .2s var(--ease); }
-.adj-dot.changed::before { background: var(--ink-3); }
-.adj-dot[aria-current="true"]::before { background: var(--ink); transform: scale(1.35); }
-.adj-nav .icon-btn:disabled { opacity: .25; pointer-events: none; }
-.adj-nav .icon-btn[aria-label="全部重設"]:disabled { opacity: 0; }
-.adj-pages { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; margin: 0 -28px; }
-.adj-pages::-webkit-scrollbar { display: none; }
-.adj-page { flex: 0 0 100%; min-width: 0; padding: 0 28px; scroll-snap-align: start; scroll-snap-stop: always; }
+.adj-nav { display: flex; align-items: center; gap: 4px; height: 36px; margin: 0 -8px 2px 0; }
+.adj-tabs { flex: 1; min-width: 0; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; margin-left: -10px; padding-left: 10px; mask-image: linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 16px), transparent); }
+.adj-tabs::-webkit-scrollbar { display: none; }
+.adj-tab { position: relative; flex: none; height: 30px; padding: 0 10px; border-radius: 999px; font-size: 12px; color: var(--ink-2); white-space: nowrap; transition: background .2s, color .2s, transform .15s var(--ease); }
+.adj-tab:hover { color: var(--ink); }
+.adj-tab:active { transform: scale(.95); }
+.adj-tab[aria-current="true"] { background: var(--ink); color: var(--wall); }
+.adj-tab.changed::after { content: ""; position: absolute; top: 5px; right: 4px; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+.adj-nav .icon-btn:disabled { opacity: 0; pointer-events: none; }
+.adj-pages { min-height: 72px; }
+.adj-page .ctl-head .ctl-name { color: var(--ink-3); font-size: 11px; }
 .adj-page .lut { margin: 0; padding-top: 7px; border-top: 0; }
 .label { display: flex; align-items: center; justify-content: space-between; height: 20px; margin-bottom: 12px; font-size: 10px; letter-spacing: .2em; color: var(--ink-3); }
 .icon-btn { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; color: var(--ink-3); transition: color .2s, background .2s, opacity .2s; }
@@ -211,8 +210,6 @@ canvas, img, svg { display: block; -webkit-user-drag: none; }
   .look-name { min-height: 0; font-size: 10.5px; -webkit-line-clamp: 1; white-space: nowrap; text-overflow: ellipsis; }
   .sec-adjust { padding-top: 4px; padding-bottom: 2px; }
   .panel.locked .sec-adjust { margin-top: 6px; }
-  .adj-pages { margin: 0 -16px; }
-  .adj-page { padding: 0 16px; }
   .ctl { padding: 4px 0 6px; }
   .track { height: 34px; }
   .seg button { height: 34px; }
