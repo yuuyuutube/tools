@@ -1,118 +1,12 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#e8e4dc">
-  <meta name="description" content="把喜歡的圖片，變成每天帶著走的發票載具桌布。圖片與號碼只在你的裝置處理。">
-  <title>載具桌布製作器｜POCKET CANVAS</title>
-  <link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
-  <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="zh_TW">
-  <meta property="og:site_name" content="隨身一張">
-  <meta property="og:title" content="隨身一張｜載具桌布製作器">
-  <meta property="og:description" content="一張圖片，一組發票載具。做成每天帶著走的手機桌布或悠遊卡卡面。">
-  <meta property="og:url" content="https://ml-yoyohuang.github.io/tools/invoice-gen/">
-  <meta property="og:image" content="https://ml-yoyohuang.github.io/tools/invoice-gen/og-home.png?v=901f00d4cf00">
-  <meta property="og:image:type" content="image/png">
-  <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="紙色背景上，一張載具條碼卡和一枚印章放在藍色條紋櫃台上">
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:image" content="https://ml-yoyohuang.github.io/tools/invoice-gen/og-home.png?v=901f00d4cf00">
-  <link rel="stylesheet" href="bench.css">
-  <script src="core.js?v=6" defer></script>
-  <script src="artwork-study-shader.js" defer></script>
-  <script src="artwork-renderer.js?v=18" defer></script>
-  <script src="gallery.js?v=39" defer></script>
-  <script src="app.js?v=13" defer></script>
-  <script type="module" src="bench.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>載具桌布製作器已搬家</title>
+<link rel="canonical" href="https://yuuyuutube.github.io/pages/invoice-gen/">
+<meta http-equiv="refresh" content="0;url=https://yuuyuutube.github.io/pages/invoice-gen/">
+<script>location.replace("https://yuuyuutube.github.io/pages/invoice-gen/" + location.search + location.hash);</script>
 </head>
-<body>
-  <header class="topbar">
-    <a href="../" class="icon-button" aria-label="返回工具集" data-icon="back"></a>
-    <nav aria-label="工具">
-      <a href="wizard.html" class="icon-button quiet" aria-label="簡易製作" data-icon="wand"></a>
-      <button id="sound" class="icon-button quiet" aria-label="音效" aria-pressed="false" data-icon="muted"></button>
-    </nav>
-  </header>
-  <main>
-    <h1 class="sr-only">載具桌布製作器</h1>
-    <div class="workspace">
-      <aside id="editor-settings" class="controls" aria-label="圖片與載具設定">
-        <section class="control-section">
-          <h2>手機載具</h2>
-          <label class="sr-only" for="carrier">手機載具號碼</label><input id="carrier" class="carrier-input" type="text" placeholder="/ABC+123" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="carrier-status" maxlength="8">
-          <p id="carrier-status" class="sr-only"></p>
-          <div class="remember-row"><label class="check"><input id="remember" type="checkbox"> 在這台裝置記住號碼</label><button id="forget" class="icon-button" data-icon="trash" aria-label="清除"></button></div>
-
-        </section>
-        <section id="image-step" class="control-section">
-          <h2>圖片</h2>
-          <div class="tabs" role="group" aria-label="圖片來源"><button class="active" data-source="upload" aria-pressed="true" data-icon="upload" aria-label="自選圖片"></button><button data-source="gallery" aria-pressed="false" data-icon="gallery" aria-label="內建圖庫"></button></div>
-          <div id="gallery-panel" hidden><div id="gallery" class="gallery"></div></div>
-          <div id="upload-panel"><label class="upload-zone" id="drop-zone"><span data-icon="upload" aria-hidden="true"></span><span class="sr-only">上傳圖片</span><input id="file-input" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/heic,image/heif"></label><p id="file-name" class="file-name"></p></div>
-        </section>
-        <section class="control-section">
-          <h2>構圖</h2>
-          <label class="field-label" for="layout">版型</label><select hidden id="layout"><option value="full">滿版桌布 · 浮動條碼卡</option><option value="bottom">留白卡片 · 下方條碼</option><option value="contain">完整圖片 · 底色補滿</option><option value="side">左右分欄 · 右側條碼</option></select>
-          <div class="two-fields"><div><label for="fit">圖片顯示</label><select hidden id="fit"><option value="cover">填滿裁切</option><option value="contain">完整顯示</option></select></div><label>畫布底色<input id="background" type="color" value="#e9e2d1"></label></div>
-          <div id="swatches" class="swatches" aria-label="底色選擇"></div>
-          <div class="range-label"><label for="zoom">圖片縮放</label><output id="zoom-value">100%</output></div><input id="zoom" type="range" min="100" max="400" value="100">
-
-          <div class="inline-actions"><button id="rotate" class="icon-button" data-icon="rotate" aria-label="旋轉 90°"></button><button id="reset-photo" class="icon-button" data-icon="reset" aria-label="重置圖片"></button></div>
-          <div class="range-label"><label for="card-size">條碼卡片大小</label><output id="card-size-value">84%</output></div><input id="card-size" type="range" min="64" max="94" value="84">
-          <div class="range-label"><label for="radius">卡片圓角</label><output id="radius-value">適中</output></div><input id="radius" type="range" min="0" max="36" value="16">
-          <label class="field-label" for="card-title">卡片小標題 <span>選填</span></label><input id="card-title" type="text" maxlength="20" value="我的發票載具" placeholder="例如：我的發票載具">
-          <div class="positions" role="group" aria-label="條碼快捷位置"><button data-position="top" data-icon="top" aria-label="置上"></button><button data-position="center" data-icon="center" aria-label="置中"></button><button data-position="bottom" data-icon="bottom" aria-label="置下"></button></div>
-        </section>
-        <section class="control-section">
-          <h2>畫布尺寸</h2>
-          <div class="size-grid" role="group" aria-label="尺寸選項">
-            <button data-size="phone" class="active" aria-pressed="true"><i class="shape phone"></i>手機桌面大小</button><button data-size="original" aria-pressed="false"><i class="shape original"></i>原圖比例</button><button data-size="portrait" aria-pressed="false"><i class="shape portrait"></i>悠遊卡直式</button><button data-size="landscape" aria-pressed="false"><i class="shape landscape"></i>悠遊卡橫式</button><button data-size="square" aria-pressed="false"><i class="shape square"></i>正方形</button><button data-size="custom" aria-pressed="false"><i class="shape custom"></i>自訂比例</button>
-          </div>
-          <div id="phone-options" class="sub-options"><label for="device">手機尺寸</label><select hidden id="device"><option value="generic">通用長螢幕 · 1080 × 2340</option><option value="current">依目前裝置估算</option><option value="1170,2532">iPhone 12 / 13 / 14 · 6.1 吋</option><option value="1179,2556">iPhone 14 Pro / 15 / 15 Pro / 16</option><option value="1290,2796">iPhone 14 Pro Max / 15 Plus / 15 Pro Max / 16 Plus</option><option value="1206,2622">iPhone 16 Pro</option><option value="1320,2868">iPhone 16 Pro Max</option><option value="750,1334">iPhone SE 第 2 / 3 代</option><option value="1080,2400">Android · 1080 × 2400</option><option value="1440,3200">Android · 1440 × 3200</option></select></div>
-          <div id="ratio-options" class="sub-options" hidden><div class="ratio-row"><label>寬<input id="ratio-w" type="number" min="0.1" max="9999" step="any" value="9"></label><span>:</span><label>高<input id="ratio-h" type="number" min="0.1" max="9999" step="any" value="19.5"></label><button id="swap-ratio" class="icon-button" data-icon="swap" aria-label="交換寬高"></button><button id="reset-ratio" class="icon-button" data-icon="reset" aria-label="重置"></button></div><label class="check"><input id="snap" type="checkbox" checked> 拖拉時吸附常用比例</label></div>
-          <div id="overlay-controls" class="overlay-controls"><label for="overlay">手機介面示意</label><select hidden id="overlay"><option value="none">不顯示</option><option value="lock">鎖定畫面</option><option value="home">主畫面</option></select></div>
-          <label class="check"><input id="alignment-snap" type="checkbox" checked> 吸附對齊參考線</label>
-          <p id="size-status" class="sr-only"></p>
-        </section>
-      </aside>
-      <section id="preview-section" class="preview-column" aria-label="成品預覽">
-        <div class="preview-sticky">
-
-
-          <div id="stage" class="stage">
-            <div class="counter" aria-hidden="true"></div>
-            <div id="props" aria-hidden="true"></div>
-            <div class="clerk">
-              <div id="speech" class="speech" role="status">歡迎光臨～</div>
-              <button id="clerk" aria-label="和櫃台店員聊天"></button>
-            </div>
-            <div id="canvas-wrap" class="canvas-wrap" tabindex="0" role="group" aria-label="編輯畫布；方向鍵每次移動 1 輸出像素，Shift 加方向鍵移動 10 像素" aria-describedby="gesture-hint"><canvas id="canvas" aria-label="圖片與載具條碼合成預覽"></canvas><div id="phone-overlay" class="phone-overlay" aria-hidden="true" hidden><div class="phone-clock"><span>星期一，10 月 26 日</span><strong>09:41</strong></div><div class="notification">通知示意 </div><div class="phone-bottom"><span data-icon="flash"></span><span data-icon="camera"></span></div><div class="app-icons"></div></div><div id="empty-photo" class="empty-photo"><button id="pick-image" class="icon-button" aria-label="選擇圖片" data-icon="image"></button></div><div id="alignment-guides" class="alignment-guides" aria-hidden="true"><i id="guide-x" class="guide-x" hidden></i><i id="guide-y" class="guide-y" hidden></i></div><div id="card-outline" class="card-outline" hidden></div><div id="handles" hidden></div></div></div>
-          <div class="preview-meta"><span id="dimensions" class="selectable">1080 × 2340 px</span><span id="ratio-display" class="selectable">6 : 13</span></div>
-          <div class="canvas-tools"><div class="canvas-zoom"><button id="zoom-out" class="icon-button" data-icon="minus" disabled aria-label="縮小圖片"></button><output id="canvas-zoom-value">100%</output><button id="zoom-in" class="icon-button" data-icon="plus" disabled aria-label="放大圖片"></button></div><div class="preview-modes" role="group" aria-label="編輯模式"><button data-mode="photo" class="active" aria-pressed="true" data-icon="image" aria-label="移動圖片"></button><button data-mode="barcode" aria-pressed="false" data-icon="barcode" aria-label="移動條碼"></button><button data-mode="ratio" aria-pressed="false" data-icon="crop" aria-label="調整比例"></button></div></div>
-          <output id="edit-readout" class="sr-only">選擇圖片後開始調整</output>
-          <p id="gesture-hint" class="sr-only">拖曳移動・滾輪或雙指縮放。方向鍵 1 px，Shift＋方向鍵 10 px；Alt 暫停吸附。</p>
-
-        </div>
-      </section>
-    </div>
-    <div class="export-panel">
-      <label class="check"><input id="backup" type="checkbox" checked> 純條碼備用卡</label>
-      <button id="export" class="primary" disabled>儲存圖片</button>
-      <p id="export-status" class="sr-only"></p>
-    </div>
-  </main>
-  <div id="toast" class="toast" role="status" hidden></div>
-  <dialog id="export-dialog" aria-labelledby="verified">
-    <div class="dialog-heading">
-      <span id="verified"></span>
-      <button id="close-dialog" class="icon-button" aria-label="關閉儲存視窗" data-icon="close" autofocus></button>
-    </div>
-    <div id="export-results" class="export-results"></div>
-  </dialog>
-</body>
+<body><p>網站已搬家，<a href="https://yuuyuutube.github.io/pages/invoice-gen/">前往載具桌布製作器</a>。</p></body>
 </html>
