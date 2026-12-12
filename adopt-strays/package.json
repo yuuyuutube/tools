@@ -1,9 +1,0 @@
-{
-  "name": "little-encounters",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "sync": "node scripts/sync.mjs",
-    "test": "node --test tests/*.test.mjs"
-  }
-}
