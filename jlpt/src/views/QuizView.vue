@@ -1,255 +1,235 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { ArrowLeft, Bookmark, Timer } from 'lucide-vue-next'
 import { useQuizStore } from '@/stores/useQuizStore'
 import { useSchedulerStore } from '@/stores/useSchedulerStore'
 import QuizCard from '@/components/quiz/QuizCard.vue'
-import CategoryMasteryList from '@/components/CategoryMasteryList.vue'
-import type { Question, QuestionCategory } from '@/types/question'
+import StudyMascot from '@/components/StudyMascot.vue'
+import type { Question } from '@/types/question'
 
 const route = useRoute()
 const router = useRouter()
 const quiz = useQuizStore()
 const scheduler = useSchedulerStore()
+const mode = typeof route.query.mode === 'string' ? route.query.mode : 'daily'
+const titles: Record<string, string> = {
+  daily: '今日練習', mock: '計時練習', micro: '快刷 10 題',
+  wrong: '錯題重測', bookmark: '收藏重測', uncertain: '不確定題', note: '筆記題', retry: '本輪錯題',
+}
+const timed = mode === 'mock'
+const questions = new Map(quiz.questions.map(question => [question.id, question]))
+const key = 'n1-session:' + route.fullPath
+const back = ['wrong', 'bookmark', 'uncertain', 'note'].includes(mode) ? '/bookmarks' : '/'
 
-function shuffle<T>(arr: T[]): T[] {
-  const copy = [...arr]
+function sample(pool: Question[], count: number) {
+  const copy = [...pool]
   for (let i = copy.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1))
     ;[copy[i], copy[j]] = [copy[j], copy[i]]
   }
-  return copy
+  return copy.slice(0, count)
 }
-
-const mode = computed(() => (route.query.mode as string) ?? 'daily')
-const riskFilter = computed(() => route.query.risk as string | undefined)
-const isTimedMode = computed(() => mode.value === 'mock')
-
-const queue = ref<Question[]>([])
-
-onMounted(async () => {
-  await quiz.init()
-  await scheduler.init()
-  queue.value = buildQueue()
-  if (isTimedMode.value && queue.value.length > 0) startTimer()
-})
-
-onUnmounted(() => {
-  stopTimer()
-})
 
 function buildQueue(): Question[] {
-  switch (mode.value) {
-    case 'daily':
-      return scheduler.todayQuestionPool
-    case 'mock':
-      return quiz.wrongQuestions.map((w) => w.question)
-    case 'micro':
-      return shuffle(quiz.questions).slice(0, 10)
-    case 'wrong':
-      return quiz.wrongQuestions
-        .filter((w) => !riskFilter.value || w.risk === riskFilter.value)
-        .map((w) => w.question)
-    case 'bookmark':
-      return quiz.bookmarkedQuestions
-    case 'uncertain':
-      return quiz.uncertainQuestions
-    case 'note':
-      return quiz.notedQuestions
-    default:
-      return []
+  const category = route.query.category
+  const pool = typeof category === 'string' ? quiz.questions.filter(q => q.category === category) : quiz.questions
+  switch (mode) {
+    case 'daily': return scheduler.todayQuestionPool
+    case 'mock': return ['vocabulary', 'grammar', 'reading'].flatMap(category =>
+      sample(quiz.questions.filter(q => q.category === category), 5))
+    case 'wrong': return quiz.wrongQuestions.filter(entry => !route.query.risk || entry.risk === route.query.risk).map(entry => entry.question)
+    case 'bookmark': return quiz.bookmarkedQuestions
+    case 'uncertain': return quiz.uncertainQuestions
+    case 'note': return quiz.notedQuestions
+    case 'retry': return idsToQuestions(typeof route.query.ids === 'string' ? route.query.ids.split(',') : [])
+    default: return sample(pool, 10)
   }
 }
 
-const currentIndex = ref(0)
-const sessionStats = ref({ correct: 0, wrong: 0 })
-const sessionAnswers = ref<{ question: Question; isCorrect: boolean }[]>([])
-
-const currentQuestion = computed(() => queue.value[currentIndex.value] ?? null)
-const finished = computed(() => queue.value.length > 0 && currentIndex.value >= queue.value.length)
-
-watch(finished, (isFinished) => {
-  if (isFinished) stopTimer()
-})
-
-const CATEGORY_LABELS: Record<QuestionCategory, string> = {
-  vocabulary: '文字・語彙',
-  grammar: '文法',
-  reading: '讀解／長句',
+function idsToQuestions(ids: string[]) {
+  return [...new Set(ids)].flatMap(id => {
+    const question = questions.get(id)
+    return question ? [question] : []
+  })
 }
 
-const categoryBreakdown = computed(() => {
-  const groups: Partial<Record<QuestionCategory, { correct: number; total: number }>> = {}
-  for (const a of sessionAnswers.value) {
-    const g = (groups[a.question.category] ??= { correct: 0, total: 0 })
-    g.total += 1
-    if (a.isCorrect) g.correct += 1
+interface Session {
+  ids: string[]
+  picks: Record<string, number>
+  index: number
+  deadline: number | null
+  date: string
+}
+
+function restore(): Session | null {
+  try {
+    const raw = sessionStorage.getItem(key)
+    if (!raw) return null
+    const saved = JSON.parse(raw) as Session
+    if (mode === 'daily' && saved.date !== scheduler.date) return null
+    if (saved.index >= saved.ids.length || saved.ids.some(id => !questions.has(id))) return null
+    return saved
+  } catch {
+    return null
   }
-  return Object.entries(groups).map(([category, g]) => ({
-    label: CATEGORY_LABELS[category as QuestionCategory],
-    percent: g!.total === 0 ? 0 : Math.round((g!.correct / g!.total) * 1000) / 10,
-  }))
+}
+
+function newSession(): Session {
+  const queue = buildQueue()
+  return { ids: queue.map(q => q.id), picks: {}, index: 0, date: scheduler.date,
+    deadline: timed && queue.length ? Date.now() + queue.length * 90000 : null }
+}
+
+const session = ref(restore() ?? newSession())
+const seconds = ref(0)
+const expired = ref(false)
+const busy = ref(false)
+const error = ref('')
+const heading = ref<HTMLElement>()
+const queue = computed(() => idsToQuestions(session.value.ids))
+const current = computed(() => queue.value[session.value.index])
+const selected = computed(() => current.value ? session.value.picks[current.value.id] ?? null : null)
+const finished = computed(() => queue.value.length > 0 && (expired.value || session.value.index >= queue.value.length))
+const answered = computed(() => queue.value.filter(q => q.id in session.value.picks))
+const missed = computed(() => answered.value.filter(q => session.value.picks[q.id] !== q.answer))
+const correct = computed(() => answered.value.length - missed.value.length)
+const time = computed(() => Math.floor(seconds.value / 60) + ':' + String(seconds.value % 60).padStart(2, '0'))
+const categories = [['vocabulary', '語彙'], ['grammar', '文法'], ['reading', '讀解']] as const
+const breakdown = computed(() => categories.flatMap(([category, label]) => {
+  const rows = answered.value.filter(q => q.category === category)
+  return rows.length ? [{ label, total: rows.length, correct: rows.filter(q => session.value.picks[q.id] === q.answer).length }] : []
+}))
+
+function store() {
+  try {
+    if (finished.value) sessionStorage.removeItem(key)
+    else sessionStorage.setItem(key, JSON.stringify(session.value))
+  } catch {
+    // 進度已存在 IndexedDB，分頁暫存不可用時仍可繼續作答。
+  }
+}
+function tick() {
+  const deadline = session.value.deadline
+  if (deadline === null || finished.value) return
+  seconds.value = Math.max(0, Math.ceil((deadline - Date.now()) / 1000))
+  if (seconds.value === 0 && !busy.value) {
+    expired.value = true
+    store()
+    focusHeading()
+  }
+}
+let timer: ReturnType<typeof setInterval>
+onMounted(() => {
+  tick()
+  store()
+  timer = setInterval(tick, 250)
 })
+onUnmounted(() => clearInterval(timer))
 
-const missedEntries = computed(() => sessionAnswers.value.filter((a) => !a.isCorrect))
+async function focusHeading() {
+  await nextTick()
+  heading.value?.focus()
+  window.scrollTo(0, 0)
+}
 
-function handleAnswer(isCorrect: boolean) {
-  if (!currentQuestion.value) return
-  quiz.answerQuestion(currentQuestion.value.id, isCorrect)
-  sessionAnswers.value.push({ question: currentQuestion.value, isCorrect })
-  if (isCorrect) sessionStats.value.correct += 1
-  else sessionStats.value.wrong += 1
+async function answer(index: number) {
+  const question = current.value
+  tick()
+  if (!question || busy.value || selected.value !== null || finished.value) return
+  busy.value = true
+  error.value = ''
+  try {
+    await quiz.answerQuestion(question.id, question.answer === index)
+    session.value.picks[question.id] = index
+    store()
+  } catch {
+    error.value = '這題尚未儲存，請再選一次。'
+  } finally {
+    busy.value = false
+    tick()
+  }
 }
 
 function next() {
-  currentIndex.value += 1
+  if ((!timed && selected.value === null) || busy.value || finished.value) return
+  session.value.index++
+  store()
+  focusHeading()
 }
 
-function toggleBookmark() {
-  if (currentQuestion.value) quiz.toggleBookmark(currentQuestion.value.id)
-}
-
-function toggleUncertain() {
-  if (currentQuestion.value) quiz.toggleUncertain(currentQuestion.value.id)
-}
-
-function updateNote(note: string) {
-  if (currentQuestion.value) quiz.setNote(currentQuestion.value.id, note)
-}
-
-// --- 考前密集模式：倒數計時測驗 ---
-const SECONDS_PER_QUESTION = 90
-const remainingSeconds = ref(0)
-let timerHandle: ReturnType<typeof setInterval> | null = null
-
-function startTimer() {
-  remainingSeconds.value = queue.value.length * SECONDS_PER_QUESTION
-  timerHandle = setInterval(() => {
-    remainingSeconds.value -= 1
-    if (remainingSeconds.value <= 0) {
-      remainingSeconds.value = 0
-      currentIndex.value = queue.value.length
-      stopTimer()
-    }
-  }, 1000)
-}
-
-function stopTimer() {
-  if (timerHandle) {
-    clearInterval(timerHandle)
-    timerHandle = null
+async function save(update: () => Promise<void>) {
+  try {
+    await update()
+  } catch {
+    error.value = '變更尚未儲存，請再試一次。'
   }
 }
 
-const formattedTime = computed(() => {
-  const m = Math.floor(remainingSeconds.value / 60)
-  const s = remainingSeconds.value % 60
-  return `${m}:${String(s).padStart(2, '0')}`
-})
-
-const isTimeRunningOut = computed(
-  () => isTimedMode.value && queue.value.length > 0 && remainingSeconds.value < (queue.value.length * SECONDS_PER_QUESTION) / 5,
-)
-
-const modeTitle: Record<string, string> = {
-  daily: '今日排程',
-  mock: '模擬考測驗',
-  micro: '3 分鐘快刷',
-  wrong: '錯題重測',
-  bookmark: '收藏重測',
-  uncertain: '不確定題重測',
-  note: '筆記題重測',
+function retry() {
+  const ids = missed.value.slice(0, 25).map(q => q.id).join(',')
+  if (mode === 'retry' && route.query.ids === ids) {
+    session.value = newSession()
+    store()
+    focusHeading()
+    return
+  }
+  void router.push({ path: '/quiz', query: { mode: 'retry', ids } })
 }
 </script>
 
 <template>
-  <main class="min-h-dvh bg-gray-50 p-4 pb-8 dark:bg-gray-950">
-    <header class="mb-4 flex items-center justify-between">
-      <h1 class="text-lg font-bold text-gray-900 dark:text-gray-100">
-        {{ modeTitle[mode] ?? '練習' }}
-      </h1>
-      <div class="flex items-center gap-3">
-        <span
-          v-if="isTimedMode && queue.length > 0 && !finished"
-          class="rounded-full px-2 py-0.5 text-sm font-medium tabular-nums"
-          :class="
-            isTimeRunningOut
-              ? 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300'
-              : 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300'
-          "
-        >
-          ⏱ {{ formattedTime }}
-        </span>
-        <span v-if="queue.length > 0" class="text-sm text-gray-500 dark:text-gray-400">
-          {{ Math.min(currentIndex + 1, queue.length) }} / {{ queue.length }}
-        </span>
+  <main class="page study">
+    <header class="toolbar page-tools">
+      <RouterLink class="icon" :to="back" :aria-label="back === '/bookmarks' ? '複習本' : '返回首頁'"><ArrowLeft /></RouterLink>
+      <h1 ref="heading" tabindex="-1">{{ titles[mode] ?? '練習' }}</h1>
+      <div class="tools subtle">
+        <span v-if="timed && current && !finished" class="tools"><Timer :size="16" />{{ time }}</span>
+        <span v-if="current && !finished">{{ session.index + 1 }} / {{ queue.length }}</span>
       </div>
+      <RouterLink v-if="back !== '/bookmarks'" class="icon" to="/bookmarks" aria-label="複習本" title="複習本"><Bookmark /></RouterLink>
     </header>
+    <p v-if="error" class="notice" role="alert">{{ error }}</p>
 
-    <div v-if="queue.length === 0" class="rounded-xl border border-gray-200 bg-white p-6 text-center text-sm text-gray-500 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400">
-      目前沒有符合條件的題目。
-      <button class="mt-3 block w-full rounded-lg bg-blue-600 py-2 font-medium text-white" @click="router.push('/')">
-        回首頁
-      </button>
-    </div>
+    <section v-if="!queue.length" class="sheet empty">
+      <StudyMascot />
+      <p>{{ mode === 'daily' ? '今天的題單已經收好了。' : '這裡還沒有題目。' }}</p>
+      <RouterLink class="primary" :to="{ path: '/quiz', query: { mode: 'micro' } }" v-if="mode !== 'micro'">開始快刷</RouterLink>
+      <RouterLink v-else class="primary" to="/">回首頁</RouterLink>
+    </section>
 
-    <div v-else-if="finished" class="space-y-4">
-      <div class="rounded-xl border border-gray-200 bg-white p-6 text-center dark:border-gray-800 dark:bg-gray-900">
-        <p class="text-2xl font-bold text-gray-900 dark:text-gray-100">
-          {{ remainingSeconds <= 0 && isTimedMode ? '時間到！' : '練習完成！' }}
-        </p>
-        <p class="mt-2 text-gray-500 dark:text-gray-400">
-          答對 {{ sessionStats.correct }} 題・答錯 {{ sessionStats.wrong }} 題
-        </p>
+    <section v-else-if="finished" class="sheet results">
+      <p>{{ expired ? '時間到' : '練習完成' }}</p>
+      <div class="score">{{ correct }} <small>/ {{ queue.length }}</small></div>
+      <p class="subtle">答對 {{ correct }} 題 · 答錯 {{ missed.length }} 題<span v-if="answered.length < queue.length"> · 未作答 {{ queue.length - answered.length }} 題</span></p>
+      <dl class="categories" v-if="breakdown.length">
+        <div v-for="row in breakdown" :key="row.label"><dt>{{ row.label }}</dt><dd>{{ row.correct }} / {{ row.total }}</dd></div>
+      </dl>
+      <details v-for="question in timed ? queue : missed" :key="question.id" class="result-detail">
+        <summary lang="ja">{{ question.question }}</summary>
+        <p v-if="question.readingText" class="passage" lang="ja">{{ question.readingText }}</p>
+        <p>你的答案 <span lang="ja">{{ question.options[session.picks[question.id]!] ?? '未作答' }}</span></p>
+        <p>正確答案 <span lang="ja">{{ question.options[question.answer] }}</span></p>
+        <p>{{ question.explanation.detail }}</p>
+        <p>{{ question.explanation.keyPoint }}</p>
+      </details>
+      <div class="result-actions">
+        <button v-if="missed.length" class="primary" @click="retry">重練錯題{{ missed.length > 25 ? '（前 25 題）' : '' }}</button>
+        <RouterLink :class="missed.length ? 'outline' : 'primary'" to="/">回首頁</RouterLink>
       </div>
+    </section>
 
-      <div
-        v-if="categoryBreakdown.length > 0"
-        class="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900"
-      >
-        <h2 class="mb-3 text-sm font-semibold text-gray-700 dark:text-gray-200">弱點分析</h2>
-        <CategoryMasteryList :items="categoryBreakdown" />
-      </div>
-
-      <div
-        v-if="missedEntries.length > 0"
-        class="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900"
-      >
-        <h2 class="mb-2 text-sm font-semibold text-gray-700 dark:text-gray-200">本次答錯的考點</h2>
-        <ul class="space-y-1">
-          <li
-            v-for="(entry, i) in missedEntries"
-            :key="i"
-            class="text-xs text-gray-500 dark:text-gray-400"
-          >
-            ・{{ entry.question.subCategory }}
-          </li>
-        </ul>
-        <button
-          class="mt-3 w-full rounded-lg bg-gray-100 py-2 text-sm font-medium text-gray-700 dark:bg-gray-800 dark:text-gray-200"
-          @click="router.push('/bookmarks')"
-        >
-          前往錯題本複習
-        </button>
-      </div>
-
-      <button class="w-full rounded-lg bg-blue-600 py-2 font-medium text-white" @click="router.push('/')">
-        回首頁
-      </button>
-    </div>
-
-    <QuizCard
-      v-else-if="currentQuestion"
-      :key="currentQuestion.id"
-      :question="currentQuestion"
-      :is-bookmarked="quiz.getProgress(currentQuestion.id).isBookmarked"
-      :is-uncertain="quiz.getProgress(currentQuestion.id).isUncertain"
-      :note="quiz.getProgress(currentQuestion.id).userNotes ?? ''"
-      @answer="handleAnswer"
-      @next="next"
-      @toggle-bookmark="toggleBookmark"
-      @toggle-uncertain="toggleUncertain"
-      @update-note="updateNote"
-    />
+    <QuizCard v-else-if="current" :key="current.id" :question="current"
+      :selected="selected" :reveal="!timed && selected !== null" :busy="busy"
+      :is-bookmarked="quiz.getProgress(current.id).isBookmarked"
+      :is-uncertain="quiz.getProgress(current.id).isUncertain"
+      :note="quiz.getProgress(current.id).userNotes ?? ''"
+      @answer="answer" @next="next"
+      @toggle-bookmark="save(() => quiz.toggleBookmark(current!.id))"
+      @toggle-uncertain="save(() => quiz.toggleUncertain(current!.id))"
+      @update-note="save(() => quiz.setNote(current!.id, $event))">
+      {{ session.index + 1 === queue.length ? '看結果' : '下一題' }}
+    </QuizCard>
+    <button v-if="timed && current && !finished && selected === null" class="text-button skip" :disabled="busy" @click="next">跳過這題</button>
   </main>
 </template>

@@ -19,6 +19,8 @@ export interface ExamConfig {
 export interface DailyStats {
   date: string
   completedCount: number
+  plan?: string[]
+  answeredIds?: string[]
 }
 
 const db = new Dexie('N1PassMasterDB') as Dexie & {

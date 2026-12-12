@@ -3,118 +3,77 @@ import { ref, computed } from 'vue'
 import db from '@/db/db'
 import { useQuizStore } from '@/stores/useQuizStore'
 import { todayKey, daysBetween } from '@/utils/date'
-import type { Question } from '@/types/question'
 
 const EXAM_CONFIG_KEY = 'targetExamDate'
-const DAILY_NEW_COUNT_FOUNDATION = 15
-
-/**
- * foundation: 溫和打底期 (剩餘天數 > 60)
- * sprint: 衝刺強化期 (30 <= 剩餘天數 <= 60)
- * rescue: 考前急救期 (剩餘天數 < 30)
- */
-export type SchedulerPhase = 'not-set' | 'foundation' | 'sprint' | 'rescue'
+const DAILY_NEW_COUNT = 15
 
 export const useSchedulerStore = defineStore('scheduler', () => {
-  const quizStore = useQuizStore()
-
+  const quiz = useQuizStore()
   const targetExamDate = ref('')
-  const initialized = ref(false)
-
-  async function init() {
-    if (initialized.value) return
-    const row = await db.exam_config.get(EXAM_CONFIG_KEY)
-    targetExamDate.value = row?.targetExamDate ?? ''
-    initialized.value = true
-  }
-
-  async function setTargetExamDate(dateKey: string) {
-    targetExamDate.value = dateKey
-    await db.exam_config.put({ key: EXAM_CONFIG_KEY, targetExamDate: dateKey })
-  }
-
-  const remainingDays = computed<number | null>(() =>
-    targetExamDate.value ? daysBetween(todayKey(), targetExamDate.value) : null,
-  )
-
-  const phase = computed<SchedulerPhase>(() => {
+  const date = ref(todayKey())
+  const plan = ref<string[]>([])
+  const remainingDays = computed(() => targetExamDate.value ? daysBetween(date.value, targetExamDate.value) : null)
+  const phase = computed(() => {
     const days = remainingDays.value
-    if (days === null) return 'not-set'
+    if (days === null || days < 0) return 'regular'
     if (days > 60) return 'foundation'
     if (days >= 30) return 'sprint'
     return 'rescue'
   })
 
-  const dailyNewCount = computed(() =>
-    phase.value === 'foundation'
-      ? Math.min(DAILY_NEW_COUNT_FOUNDATION, quizStore.newQuestions.length)
-      : 0,
-  )
-
-  const dailyReviewCount = computed(() =>
-    phase.value === 'foundation' ? quizStore.dueReviewQuestions.length : 0,
-  )
-
-  /** 今日動態排程目標題數，作為微觀進度條的分母 */
-  const dailyTargetCount = computed(() => {
-    const days = remainingDays.value
-    switch (phase.value) {
-      case 'foundation':
-        return dailyNewCount.value + dailyReviewCount.value
-      case 'sprint': {
-        if (!days || days <= 0) return 0
-        const pool = quizStore.unmasteredQuestions.length + quizStore.highRiskWrongQuestions.length
-        return Math.ceil(pool / days)
-      }
-      case 'rescue':
-        return quizStore.wrongQuestions.length
-      default:
-        return 0
+  function buildPlan() {
+    const wrong = quiz.wrongQuestions.map(entry => entry.question)
+    const eligible = new Set(quiz.unmasteredQuestions)
+    const ranked = [...new Set([...wrong, ...quiz.dueReviewQuestions, ...quiz.unmasteredQuestions])]
+    const standard = [...new Set([...quiz.dueReviewQuestions, ...quiz.newQuestions.slice(0, DAILY_NEW_COUNT)])]
+    if (phase.value === 'rescue') return ranked.slice(0, DAILY_NEW_COUNT)
+    if (phase.value === 'sprint') {
+      const target = Math.max(1, Math.ceil(eligible.size / (remainingDays.value ?? 30)))
+      return ranked.slice(0, target)
     }
-  })
-
-  /** 今日應派發的題目池，依三階段邏輯決定內容 */
-  const todayQuestionPool = computed<Question[]>(() => {
-    switch (phase.value) {
-      case 'foundation':
-        return [
-          ...quizStore.newQuestions.slice(0, dailyNewCount.value),
-          ...quizStore.dueReviewQuestions,
-        ]
-      case 'sprint':
-        return [...quizStore.unmasteredQuestions].sort(
-          (a, b) => quizStore.getProgress(b.id).wrongCount - quizStore.getProgress(a.id).wrongCount,
-        )
-      case 'rescue':
-        return quizStore.wrongQuestions.map((w) => w.question)
-      default:
-        return []
-    }
-  })
-
-  const isMockExamMode = computed(() => phase.value === 'rescue')
-
-  /** 微觀進度（今日排程進度）：今日已完成題數 / 今日動態排程目標題數 */
-  const microProgressPercent = computed(() => {
-    if (dailyTargetCount.value === 0) return 0
-    return Math.min(
-      100,
-      Math.round((quizStore.todayCompletedCount / dailyTargetCount.value) * 1000) / 10,
-    )
-  })
-
-  return {
-    targetExamDate,
-    initialized,
-    init,
-    setTargetExamDate,
-    remainingDays,
-    phase,
-    dailyNewCount,
-    dailyReviewCount,
-    dailyTargetCount,
-    todayQuestionPool,
-    isMockExamMode,
-    microProgressPercent,
+    return standard
   }
+
+  async function refreshPlan(reset = false) {
+    const today = todayKey()
+    date.value = today
+    const stat = await db.transaction('rw', db.daily_stats, async () => {
+      const saved = await db.daily_stats.get(today) ?? { date: today, completedCount: 0 }
+      if (!reset && saved.plan) return saved
+      const updated = { ...saved, plan: buildPlan().map(question => question.id) }
+      await db.daily_stats.put(updated)
+      return updated
+    })
+    plan.value = stat.plan ?? []
+    quiz.todayDate = today
+    quiz.answeredToday = stat.answeredIds ?? []
+  }
+
+  async function init() {
+    targetExamDate.value = (await db.exam_config.get(EXAM_CONFIG_KEY))?.targetExamDate ?? ''
+    await refreshPlan()
+  }
+
+  async function setTargetExamDate(value: string) {
+    await db.exam_config.put({ key: EXAM_CONFIG_KEY, targetExamDate: value })
+    targetExamDate.value = value
+    await refreshPlan(true)
+  }
+
+  const assigned = computed(() => {
+    const questions = new Map(quiz.questions.map(question => [question.id, question]))
+    return plan.value.flatMap(id => {
+      const question = questions.get(id)
+      return question ? [question] : []
+    })
+  })
+  const todayQuestionPool = computed(() => {
+    const completed = new Set(quiz.answeredToday)
+    return assigned.value.filter(question => !completed.has(question.id))
+  })
+  const dailyTargetCount = computed(() => assigned.value.length)
+  const dailyCompletedCount = computed(() => dailyTargetCount.value - todayQuestionPool.value.length)
+
+  return { targetExamDate, date, remainingDays, phase, init, refreshPlan, setTargetExamDate,
+    todayQuestionPool, dailyTargetCount, dailyCompletedCount }
 })

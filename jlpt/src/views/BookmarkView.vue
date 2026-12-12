@@ -1,115 +1,95 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
-import { useRouter } from 'vue-router'
-import { useQuizStore, type WrongQuestionEntry } from '@/stores/useQuizStore'
-import RiskBadge from '@/components/RiskBadge.vue'
-import type { Question } from '@/types/question'
+import { computed, ref, watch } from 'vue'
+import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-vue-next'
+import { useQuizStore } from '@/stores/useQuizStore'
+import StudyMascot from '@/components/StudyMascot.vue'
 
 const quiz = useQuizStore()
-const router = useRouter()
-
-type TabKey = 'all' | 'red' | 'yellow' | 'bookmark' | 'uncertain' | 'note'
-
-const tabs: { key: TabKey; label: string }[] = [
-  { key: 'all', label: '全部錯題' },
-  { key: 'red', label: '🔴 高危' },
-  { key: 'yellow', label: '🟡 需注意' },
-  { key: 'bookmark', label: '⭐ 收藏' },
-  { key: 'uncertain', label: '🤔 不確定' },
-  { key: 'note', label: '📝 筆記' },
-]
-
-const activeTab = ref<TabKey>('all')
-
-const wrongEntries = computed<WrongQuestionEntry[]>(() => {
-  if (activeTab.value === 'red') return quiz.wrongQuestions.filter((w) => w.risk === 'red')
-  if (activeTab.value === 'yellow') return quiz.wrongQuestions.filter((w) => w.risk === 'yellow')
-  if (activeTab.value === 'all') return quiz.wrongQuestions
-  return []
+const filters = [
+  ['all', '錯題'], ['red', '高危'], ['yellow', '需注意'],
+  ['bookmark', '收藏'], ['uncertain', '不確定'], ['note', '筆記'],
+] as const
+const active = ref<(typeof filters)[number][0]>('all')
+const page = ref(0)
+const pageSize = 8
+const entries = computed(() => {
+  switch (active.value) {
+    case 'bookmark': return quiz.bookmarkedQuestions
+    case 'uncertain': return quiz.uncertainQuestions
+    case 'note': return quiz.notedQuestions
+    case 'all': return quiz.wrongQuestions.map(entry => entry.question)
+    default: return quiz.wrongQuestions.filter(entry => entry.risk === active.value).map(entry => entry.question)
+  }
 })
-
-const plainQuestions = computed<Question[]>(() => {
-  if (activeTab.value === 'bookmark') return quiz.bookmarkedQuestions
-  if (activeTab.value === 'uncertain') return quiz.uncertainQuestions
-  if (activeTab.value === 'note') return quiz.notedQuestions
-  return []
+const count = computed(() => Math.ceil(entries.value.length / pageSize))
+const visible = computed(() => entries.value.slice(page.value * pageSize, (page.value + 1) * pageSize))
+const destination = computed(() => {
+  const filter = active.value
+  const risk = filter === 'red' || filter === 'yellow' ? filter : undefined
+  return { path: '/quiz', query: { mode: filter === 'all' || risk ? 'wrong' : filter, risk } }
 })
+watch(active, () => { page.value = 0 })
+watch(count, value => { page.value = Math.min(page.value, Math.max(0, value - 1)) })
 
-const isEmpty = computed(() => wrongEntries.value.length === 0 && plainQuestions.value.length === 0)
+function moveFilter(event: KeyboardEvent, index: number) {
+  if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return
+  event.preventDefault()
+  const offset = event.key === 'ArrowRight' ? 1 : -1
+  const next = (index + offset + filters.length) % filters.length
+  active.value = filters[next]![0]
+  const controls = (event.currentTarget as HTMLElement).parentElement?.querySelectorAll('button')
+  controls?.[next]?.focus()
+}
 
-function startRetest() {
-  if (activeTab.value === 'bookmark') router.push({ path: '/quiz', query: { mode: 'bookmark' } })
-  else if (activeTab.value === 'uncertain') router.push({ path: '/quiz', query: { mode: 'uncertain' } })
-  else if (activeTab.value === 'note') router.push({ path: '/quiz', query: { mode: 'note' } })
-  else if (activeTab.value === 'red') router.push({ path: '/quiz', query: { mode: 'wrong', risk: 'red' } })
-  else if (activeTab.value === 'yellow') router.push({ path: '/quiz', query: { mode: 'wrong', risk: 'yellow' } })
-  else router.push({ path: '/quiz', query: { mode: 'wrong' } })
+function turn(direction: number) {
+  page.value = Math.max(0, Math.min(count.value - 1, page.value + direction))
+}
+let gesture: { x: number; y: number } | undefined
+function pointerDown(event: PointerEvent) {
+  if (event.isPrimary) gesture = { x: event.clientX, y: event.clientY }
+}
+function pointerUp(event: PointerEvent) {
+  if (!event.isPrimary || !gesture) return
+  const x = event.clientX - gesture.x
+  const y = event.clientY - gesture.y
+  gesture = undefined
+  if (Math.abs(x) > 55 && Math.abs(x) > Math.abs(y) * 1.5) turn(x < 0 ? 1 : -1)
 }
 </script>
 
 <template>
-  <main class="min-h-dvh bg-gray-50 p-4 pb-8 dark:bg-gray-950">
-    <header class="mb-4">
-      <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">錯題／收藏</h1>
-      <p class="text-sm text-gray-500 dark:text-gray-400">連續答對 2 次即消除錯題標籤</p>
+  <main class="page study">
+    <header class="toolbar page-tools">
+      <RouterLink class="icon" to="/" aria-label="回首頁"><ArrowLeft /></RouterLink>
+      <h1>複習本</h1>
     </header>
-
-    <div class="mb-4 flex gap-2 overflow-x-auto pb-1">
-      <button
-        v-for="tab in tabs"
-        :key="tab.key"
-        class="shrink-0 rounded-full px-3 py-1.5 text-sm font-medium"
-        :class="
-          activeTab === tab.key
-            ? 'bg-blue-600 text-white'
-            : 'bg-white text-gray-600 dark:bg-gray-900 dark:text-gray-300'
-        "
-        @click="activeTab = tab.key"
-      >
-        {{ tab.label }}
-      </button>
+    <div class="book sheet">
+      <div class="segments" role="group" aria-label="複習分類">
+        <button v-for="([key, label], index) in filters" :key="key" :aria-pressed="active === key" @click="active = key" @keydown="moveFilter($event, index)">{{ label }}</button>
+      </div>
+      <div v-if="!entries.length" class="empty">
+        <StudyMascot />
+        <p>{{ active === 'all' ? '這一頁還沒有錯題。' : '這一頁還是空白的。' }}</p>
+        <RouterLink class="primary" :to="{ path: '/quiz', query: { mode: 'micro' } }">開始快刷</RouterLink>
+      </div>
+      <template v-else>
+        <RouterLink class="primary book-start" :to="destination">開始重測 · {{ entries.length }} 題</RouterLink>
+        <ul class="book-list" @pointerdown="pointerDown" @pointerup="pointerUp" @pointercancel="gesture = undefined"
+          @keydown.left.prevent="turn(-1)" @keydown.right.prevent="turn(1)">
+          <li v-for="question in visible" :key="question.id">
+            <RouterLink :to="{ path: '/quiz', query: { mode: 'retry', ids: question.id } }">
+              <small>{{ question.subCategory }}</small>
+              <span lang="ja">{{ question.question }}</span>
+            </RouterLink>
+            <p v-if="active === 'note'" class="note-preview">{{ quiz.getProgress(question.id).userNotes }}</p>
+          </li>
+        </ul>
+        <div v-if="count > 1" class="pagination">
+          <button class="icon" aria-label="上一頁" :disabled="page === 0" @click="turn(-1)"><ChevronLeft /></button>
+          <span class="subtle" aria-live="polite">{{ page + 1 }} / {{ count }}</span>
+          <button class="icon" aria-label="下一頁" :disabled="page >= count - 1" @click="turn(1)"><ChevronRight /></button>
+        </div>
+      </template>
     </div>
-
-    <div v-if="isEmpty" class="rounded-xl border border-gray-200 bg-white p-6 text-center text-sm text-gray-500 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400">
-      這裡目前沒有題目。
-    </div>
-
-    <template v-else>
-      <button class="mb-3 w-full rounded-xl bg-blue-600 py-2.5 font-medium text-white" @click="startRetest">
-        開始重測（{{ wrongEntries.length || plainQuestions.length }} 題）
-      </button>
-
-      <ul class="space-y-2">
-        <li
-          v-for="entry in wrongEntries"
-          :key="entry.question.id"
-          class="rounded-xl border border-gray-200 bg-white p-3 dark:border-gray-800 dark:bg-gray-900"
-        >
-          <div class="flex items-center justify-between">
-            <span class="text-xs text-gray-500 dark:text-gray-400">{{ entry.question.subCategory }}</span>
-            <RiskBadge :risk="entry.risk" />
-          </div>
-          <p class="mt-1 line-clamp-2 text-sm text-gray-800 dark:text-gray-100">{{ entry.question.question }}</p>
-          <p class="mt-1 text-xs text-gray-400 dark:text-gray-500">
-            答錯 {{ entry.progress.wrongCount }} 次・連續答對 {{ entry.progress.correctStreak }} 次
-          </p>
-        </li>
-
-        <li
-          v-for="q in plainQuestions"
-          :key="q.id"
-          class="rounded-xl border border-gray-200 bg-white p-3 dark:border-gray-800 dark:bg-gray-900"
-        >
-          <span class="text-xs text-gray-500 dark:text-gray-400">{{ q.subCategory }}</span>
-          <p class="mt-1 line-clamp-2 text-sm text-gray-800 dark:text-gray-100">{{ q.question }}</p>
-          <p
-            v-if="activeTab === 'note'"
-            class="mt-1 line-clamp-2 text-xs italic text-emerald-600 dark:text-emerald-400"
-          >
-            📝 {{ quiz.getProgress(q.id).userNotes }}
-          </p>
-        </li>
-      </ul>
-    </template>
   </main>
 </template>

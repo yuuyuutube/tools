@@ -17,15 +17,22 @@ export const useQuizStore = defineStore('quiz', () => {
   const todayDate = ref('')
   const todayCompletedCount = ref(0)
   const initialized = ref(false)
+  const answeredToday = ref<string[]>([])
 
   async function init() {
     if (initialized.value) return
 
-    const response = await fetch(`${import.meta.env.BASE_URL}data/n1-questions.json`)
-    const seedQuestions: Question[] = await response.json()
-
-    await db.questions.bulkPut(seedQuestions)
-    questions.value = await db.questions.toArray()
+    try {
+      const response = await fetch(`${import.meta.env.BASE_URL}data/n1-questions.json`)
+      if (!response.ok) throw new Error('題庫下載失敗')
+      const seedQuestions: Question[] = await response.json()
+      if (!Array.isArray(seedQuestions) || !seedQuestions.length) throw new Error('題庫格式有誤')
+      await db.questions.bulkPut(seedQuestions)
+      questions.value = seedQuestions
+    } catch (error) {
+      questions.value = await db.questions.toArray()
+      if (!questions.value.length) throw error
+    }
 
     const progressRows = await db.user_progress.toArray()
     const map: Record<string, UserProgress> = {}
@@ -40,6 +47,7 @@ export const useQuizStore = defineStore('quiz', () => {
     todayDate.value = today
     todayCompletedCount.value = stat?.completedCount ?? 0
 
+    answeredToday.value = stat?.answeredIds ?? []
     initialized.value = true
   }
 
@@ -115,53 +123,56 @@ export const useQuizStore = defineStore('quiz', () => {
     questions.value.filter((q) => !!getProgress(q.id).userNotes?.trim()),
   )
 
-  function ensureToday() {
-    const today = todayKey()
-    if (todayDate.value !== today) {
-      todayDate.value = today
-      todayCompletedCount.value = 0
-    }
-  }
-
-  async function persistProgress(updated: UserProgress) {
-    progressMap.value = { ...progressMap.value, [updated.questionId]: updated }
-    await db.user_progress.put(updated)
+  async function changeProgress(questionId: string, update: (current: UserProgress) => UserProgress) {
+    await db.transaction('rw', db.user_progress, async () => {
+      const current = await db.user_progress.get(questionId) ?? createDefaultProgress(questionId)
+      const updated = update(current)
+      await db.user_progress.put(updated)
+      return updated
+    }).then(updated => { progressMap.value[questionId] = updated })
   }
 
   async function answerQuestion(questionId: string, isCorrect: boolean) {
-    ensureToday()
-    const current = getProgress(questionId)
-    const updated: UserProgress = {
-      ...current,
-      wrongCount: isCorrect ? current.wrongCount : current.wrongCount + 1,
-      correctStreak: isCorrect ? current.correctStreak + 1 : 0,
-      lastAnsweredAt: new Date().toISOString(),
-    }
-    await persistProgress(updated)
-
-    todayCompletedCount.value += 1
-    await db.daily_stats.put({ date: todayDate.value, completedCount: todayCompletedCount.value })
+    const now = new Date()
+    const date = todayKey(now)
+    const { updated, stat } = await db.transaction('rw', db.user_progress, db.daily_stats, async () => {
+      const current = await db.user_progress.get(questionId) ?? createDefaultProgress(questionId)
+      const updated = {
+        ...current,
+        wrongCount: current.wrongCount + (isCorrect ? 0 : 1),
+        correctStreak: isCorrect ? current.correctStreak + 1 : 0,
+        lastAnsweredAt: now.toISOString(),
+      }
+      const previous = await db.daily_stats.get(date) ?? { date, completedCount: 0 }
+      const answeredIds = [...new Set([...(previous.answeredIds ?? []), questionId])]
+      const stat = { ...previous, completedCount: previous.completedCount + 1, answeredIds }
+      await db.user_progress.put(updated)
+      await db.daily_stats.put(stat)
+      return { updated, stat }
+    })
+    progressMap.value[questionId] = updated
+    todayDate.value = date
+    todayCompletedCount.value = stat.completedCount
+    answeredToday.value = stat.answeredIds
   }
 
-  async function toggleBookmark(questionId: string) {
-    const current = getProgress(questionId)
-    await persistProgress({ ...current, isBookmarked: !current.isBookmarked })
+  function toggleBookmark(id: string) {
+    return changeProgress(id, current => ({ ...current, isBookmarked: !current.isBookmarked }))
   }
 
-  async function toggleUncertain(questionId: string) {
-    const current = getProgress(questionId)
-    await persistProgress({ ...current, isUncertain: !current.isUncertain })
+  function toggleUncertain(id: string) {
+    return changeProgress(id, current => ({ ...current, isUncertain: !current.isUncertain }))
   }
 
-  async function setNote(questionId: string, note: string) {
-    const current = getProgress(questionId)
-    await persistProgress({ ...current, userNotes: note })
+  function setNote(id: string, note: string) {
+    return changeProgress(id, current => ({ ...current, userNotes: note }))
   }
 
   return {
     questions,
     progressMap,
     todayDate,
+    answeredToday,
     todayCompletedCount,
     initialized,
     init,

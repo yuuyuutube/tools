@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <defs>
+    <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#24221f" opacity=".22"/>
+    </pattern>
+    <path id="book" d="M444 243q72-28 156 18 86-46 156-18v164q-77-23-156 19-77-42-156-19z"/>
+  </defs>
+  <path fill="#e8e4dc" d="M0 0h1200v630H0z"/>
+  <circle cx="638" cy="283" r="169" fill="#ffe800"/>
+  <path d="M400 442h400v31H400z" fill="#0078bf"/>
+  <path d="M400 442h400v31H400z" fill="url(#dots)"/>
+  <use href="#book" fill="#ff48b0" transform="translate(11 13)"/>
+  <use href="#book" fill="#fbfaf6"/>
+  <path d="M600 262v162" fill="none" stroke="#d8d4ca" stroke-width="3"/>
+  <path d="M641 312q31-15 69-13m-69 34q31-15 69-13m-69 34q31-15 69-13" fill="none" stroke="#0078bf" stroke-width="4" stroke-linecap="round"/>
+  <path d="M515 239v-46l17 8 17-8v54z" fill="#0078bf"/>
+  <g fill="#24221f"><circle cx="502" cy="314" r="5"/><circle cx="532" cy="317" r="5"/></g>
+  <g fill="#ff48b0" opacity=".42"><circle cx="486" cy="332" r="9"/><circle cx="546" cy="337" r="9"/></g>
+  <path d="M509 329q7 10 16 1" fill="none" stroke="#24221f" stroke-width="3" stroke-linecap="round"/>
+</svg>

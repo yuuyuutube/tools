@@ -1,5 +1,24 @@
-# Vue 3 + TypeScript + Vite
+# 日檢 N1 練習｜N1 PassMaster
 
-This template should help get you started developing with Vue 3 and TypeScript in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+JLPT N1 自學題庫。可直接開始每日練習，也可以設定考期、快刷、做 15 題計時練習，或從複習本重測。計時練習含語彙、文法、讀解各 5 題，交卷後才公布答案與解析。
 
-Learn more about the recommended Project Setup and IDE Support in the [Vue Docs TypeScript Guide](https://vuejs.org/guide/typescript/overview.html#project-setup).
+## 開發與發佈
+
+使用 Node 24，在這個目錄執行：
+
+```sh
+npm ci
+npm run dev
+npm run build
+npm run preview
+```
+
+發佈時把 **dist 裡面的內容**部署到 HTTPS 靜態站的 JLPT 目錄。工具首頁的入口預期產物位於同站的 `jlpt/`。主機無須設定路由重寫，但目錄網址應保留結尾斜線。請用實際公開網址確認 favicon、分享圖、題庫和 service worker 都能載入。
+
+## 安裝與離線驗收
+
+1. 先在線上開啟正式版並等到主畫面顯示，讓瀏覽器完成快取。桌面 Chrome 可從網址列或瀏覽器選單安裝。iPhone 可從 Safari 的分享選單加入主畫面。
+2. 斷網後重新開啟已載入的網站，確認首頁、快刷、複習本仍可使用。
+3. 進度、收藏、筆記和考期存在目前瀏覽器的 IndexedDB。清除網站資料會清除這些紀錄。跨裝置與跨瀏覽器不會同步。重新整理同一分頁時會接續未完成的練習。
+
+題目為自學練習用途。公開上架前，應確認題庫的授權與抽查日文題幹、選項和解析。
